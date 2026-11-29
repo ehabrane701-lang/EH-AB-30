@@ -96,8 +96,8 @@ FERNET_KEY_FILE = os.path.join(DATA_DIR, ".fernet.key")
 SINGLETON_LOCK_FILE = os.path.join(DATA_DIR, ".bot_worker.lock")
 
 FIRE_EFFECT_ID = os.environ.get("FIRE_EFFECT_ID") or None
-DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/Y_20_20")
-SUPPORT_CONTACT_TG = os.environ.get("SUPPORT_CONTACT_TG", "https://t.me/Y_20_20")
+DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/EMAI100BOT")
+SUPPORT_CONTACT_TG = os.environ.get("SUPPORT_CONTACT_TG", "https://t.me/EMAI100BOT")
 SUPPORT_EMAIL_INTERNAL = os.environ.get("SUPPORT_EMAIL_INTERNAL", "nashmanaidros@gmail.com")
 
 KEEPALIVE_INTERVAL = max(60, int(os.environ.get("KEEPALIVE_INTERVAL", "240")))
@@ -153,13 +153,13 @@ ADMIN_ID = int(os.environ.get("ADMIN_ID", "1002670694"))
 TELEGRAM_CHAT_ID = str(ADMIN_ID)
 ADMIN_USERNAME = str(ADMIN_ID)
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "8713349409:AAFMTLJQ-93Y9DoniyzcbLjzMhyWbnS_tZI").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "8921078183:AAELBg8JNv4JOIUD_e_FGdUpFeo9a6ObsaY").strip()
 if not TELEGRAM_TOKEN:
     logger.warning("TELEGRAM_TOKEN is not set in environment variables; bot polling will remain idle until configured.")
 BOT_TOKEN = TELEGRAM_TOKEN
 API_URL = os.environ.get("API_URL", f"https://api.telegram.org/bot{BOT_TOKEN}/")
 
-BOT_USERNAME = os.environ.get("BOT_USERNAME", "@Y_20_20").strip()
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "@EMAI100BOT").strip()
 if not BOT_USERNAME.startswith("@"):
     BOT_USERNAME = f"@{BOT_USERNAME}"
 
@@ -169,7 +169,7 @@ ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD_RAW)
 
 PUBLIC_BASE_URL = os.environ.get(
     "PUBLIC_BASE_URL",
-    os.environ.get("RENDER_EXTERNAL_URL", "http://localhost:10000"),
+    os.environ.get("RENDER_EXTERNAL_URL", "https://eh-ab-30.onrender.com"),
 ).rstrip("/")
 
 TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "false").lower() == "true"
@@ -2782,12 +2782,13 @@ def callback_router(call):
                     return
                 bot.answer_callback_query(call.id)
                 del_msg(cid, call.message.message_id)
+                status_label = "بانتظار الموافقة" if it["kind"] == "pending" else "مخزن ونشط"
                 info_txt = (
                     f"• <b>اسم الملف:</b> <code>{esc(it['filename'])}</code>\n"
                     f"• <b>السيرفر:</b> <code>{esc(it['server'])}</code>\n"
                     f"• <b>المالك:</b> <code>{esc(it['owner'])}</code>\n"
                     f"• <b>الحجم:</b> <code>{format_storage_gb(it['size'])}</code>\n"
-                    f"• <b>الحالة:</b> <code>{'بانتظار الموافقة' if it['kind'] == 'pending' else 'مخزن ونشط'}</code>"
+                    f"• <b>الحالة:</b> <code>{status_label}</code>"
                 )
                 kb = types.InlineKeyboardMarkup(row_width=3)
                 if it["kind"] == "pending":
@@ -3722,7 +3723,8 @@ def api_server_logs_stream(srv_id):
             with open(log_path, "r", encoding="utf-8", errors="replace") as f:
                 existing = f.read().splitlines()[-80:]
                 for ln in existing:
-                    yield f"data: {json.dumps({'line': ln, 'status': get_server_runtime_status(srv)})}\n\n"
+                    payload = json.dumps({"line": ln, "status": get_server_runtime_status(srv)})
+                    yield f"data: {payload}\n\n"
                 f.seek(0, os.SEEK_END)
                 last_pos = f.tell()
 
@@ -3739,7 +3741,8 @@ def api_server_logs_stream(srv_id):
                     if chunk:
                         idle_ticks = 0
                         for ln in chunk.splitlines():
-                            yield f"data: {json.dumps({'line': ln, 'status': get_server_runtime_status(srv)})}\n\n"
+                            payload = json.dumps({"line": ln, "status": get_server_runtime_status(srv)})
+                            yield f"data: {payload}\n\n"
             idle_ticks += 1
             time.sleep(0.6)
 
@@ -3849,11 +3852,12 @@ def api_server_download_zip(srv_id):
                     rel = os.path.relpath(fp, sdir)
                     zf.write(fp, rel)
     buf.seek(0)
+    dl_name = f"{sanitize_folder_name(srv.get('folder', srv_id)) or 'server'}.zip"
     return send_file(
         buf,
         mimetype="application/zip",
         as_attachment=True,
-        download_name=f"{sanitize_folder_name(srv.get('folder', srv_id)) or 'server'}.zip",
+        download_name=dl_name,
     )
 
 
