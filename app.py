@@ -96,7 +96,7 @@ FERNET_KEY_FILE = os.path.join(DATA_DIR, ".fernet.key")
 SINGLETON_LOCK_FILE = os.path.join(DATA_DIR, ".bot_worker.lock")
 
 FIRE_EFFECT_ID = os.environ.get("FIRE_EFFECT_ID") or None
-DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/Aehabbb")
+DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/Y_20_20")
 SUPPORT_CONTACT_TG = os.environ.get("SUPPORT_CONTACT_TG", "https://t.me/Y_20_20")
 SUPPORT_EMAIL_INTERNAL = os.environ.get("SUPPORT_EMAIL_INTERNAL", "nashmanaidros@gmail.com")
 
@@ -149,7 +149,7 @@ _fernet = _load_fernet()
 # ==============================================================================
 # 2. إعدادات الأدمن الموحدة ومعرف البوت و Flask و SQLAlchemy و Telegram Bot
 # ==============================================================================
-ADMIN_ID = int(os.environ.get("ADMIN_ID", "5603553783"))
+ADMIN_ID = int(os.environ.get("ADMIN_ID", "1002670694"))
 TELEGRAM_CHAT_ID = str(ADMIN_ID)
 ADMIN_USERNAME = str(ADMIN_ID)
 
