@@ -1,0 +1,3717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#090909">
+<title>EHAB VPS — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#090909;--panel:#121212;--panel2:#181818;--border:#292929;
+  --bg0:#0f1117;--bg1:#161922;--radius:14px;
+  --text:#eee;--muted:#8b8b8b;--accent:#e63946;--accent2:#9f1729;
+  --burgundy:#e63946;--royal-blue:#38bdf8;
+  --hover:#222;--shadow:rgba(0,0,0,.55);
+  --ok:#4ade80;--warn:#facc15;--danger:#ef4444;--info:#38bdf8;
+  --topbar:48px;--tabs:36px;--status:22px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+}
+body.light-mode, html.light-mode{
+  --bg:#f1f5fb;--panel:#ffffff;--panel2:#eef2f7;--border:rgba(15,44,89,.14);
+  --bg0:#f8fafc;--bg1:#ffffff;
+  --text:#0b1f3a;--muted:#475569;--accent:#800020;--accent2:#1d4ed8;
+  --burgundy:#800020;--royal-blue:#0f3d7a;
+  --hover:#e2e8f0;--shadow:rgba(11,31,58,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;height:100%;width:100%;
+  overflow:hidden;position:fixed;
+  overscroll-behavior:none;
+  background:var(--bg);color:var(--text);
+  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  font-size:14px;
+  -webkit-text-size-adjust:100%;
+}
+@supports(height:100dvh){html,body{height:100dvh}}
+body{touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none}
+.mono{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,Consolas,monospace;direction:ltr}
+
+.page-screen{
+  position:fixed;inset:0;
+  padding-top:var(--safe-top);
+  padding-bottom:var(--safe-bottom);
+  padding-left:var(--safe-left);
+  padding-right:var(--safe-right);
+  background:var(--bg);
+  display:none;flex-direction:column;
+  overflow:hidden;z-index:20;
+}
+.page-screen.active{display:flex}
+
+.auth-wrap{
+  flex:1;overflow-y:auto;display:flex;align-items:center;justify-content:center;
+  padding:20px 16px;
+  background:
+    radial-gradient(circle at 80% 15%, rgba(230,57,70,.14), transparent 38%),
+    radial-gradient(circle at 15% 85%, rgba(56,189,248,.09), transparent 40%),
+    var(--bg);
+}
+.auth-card{
+  width:100%;max-width:450px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-top:4px solid var(--accent);
+  border-radius:18px;
+  padding:24px 20px;
+  box-shadow:0 24px 60px var(--shadow);
+}
+.auth-brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.auth-logo{font-family:"Orbitron",sans-serif;font-weight:900;font-size:20px;letter-spacing:2px}
+.auth-logo span{color:var(--accent)}
+.auth-badge{
+  font-size:11px;padding:4px 10px;border-radius:99px;
+  background:rgba(230,57,70,.14);color:var(--accent);border:1px solid rgba(230,57,70,.35);font-weight:700;
+}
+.auth-title{margin:0 0 6px;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px;color:var(--burgundy)}
+.auth-sub,.sub{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.auth-info-box{
+  background:var(--panel2);border:1px solid var(--border);border-radius:11px;
+  padding:10px 12px;margin-bottom:16px;font-size:12px;line-height:1.6;
+}
+.auth-info-box b{color:var(--accent)}
+.auth-err,.auth-ok{
+  display:none;padding:10px 12px;border-radius:10px;margin-bottom:14px;font-size:12.5px;font-weight:700;
+}
+.auth-err{background:rgba(239,68,68,.14);border:1px solid var(--danger);color:#fca5a5}
+body.light-mode .auth-err{color:#b91c1c}
+.auth-ok{background:rgba(74,222,128,.14);border:1px solid var(--ok);color:var(--ok)}
+body.light-mode .auth-ok{color:#065f46}
+.auth-err.show,.auth-ok.show{display:block}
+
+.btn-primary{
+  width:100%;padding:12px 16px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:800;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:.15s;box-shadow:0 6px 20px rgba(230,57,70,.28);
+}
+.btn-primary:active{transform:scale(.98)}
+.btn-secondary{
+  width:100%;padding:11px 14px;border-radius:11px;
+  background:var(--panel2);border:1px solid var(--border);
+  color:var(--text);font-weight:700;font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:.15s;
+}
+.btn-secondary:active{background:var(--hover)}
+.btn,.btn-sm{
+  padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;
+  border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  display:inline-flex;align-items:center;gap:6px;transition:.12s;white-space:nowrap;
+  text-decoration:none;
+}
+.btn:active,.btn-sm:active{transform:scale(.96)}
+.btn.btn-primary,.btn-sm.acc{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;width:auto}
+.btn-sm.ok{background:rgba(74,222,128,.15);border-color:var(--ok);color:var(--ok)}
+body.light-mode .btn-sm.ok{color:#065f46;background:#ecfdf5}
+.btn-sm.warn{background:rgba(250,204,21,.15);border-color:var(--warn);color:var(--warn)}
+body.light-mode .btn-sm.warn{color:#92400e;background:#fffbeb}
+.btn.btn-danger,.btn-sm.danger{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger)}
+.btn-mini{padding:7px 10px;border-radius:10px;font-size:11px}
+
+.auth-foot{
+  margin-top:16px;padding-top:12px;border-top:1px solid var(--border);
+  font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6;
+}
+.auth-foot a{color:var(--accent);text-decoration:none;font-weight:700}
+
+.portal-top{
+  height:52px;flex:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 12px;
+  background:var(--panel);
+  border-bottom:2px solid var(--accent);
+  z-index:25;
+}
+.portal-brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;flex:none}
+.portal-brand .logo-txt{font-family:"Orbitron",sans-serif;letter-spacing:1px}
+.portal-brand .logo-txt span{color:var(--accent)}
+.portal-brand .host-sub{font-size:10.5px;color:var(--royal-blue);font-family:"JetBrains Mono",monospace;direction:ltr}
+.portal-top-actions{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.portal-top-actions::-webkit-scrollbar{display:none}
+.pill-stat{
+  padding:5px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);
+  font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.quick-nav-strip{
+  flex:none;background:var(--panel2);border-bottom:1px solid var(--border);
+  padding:6px 12px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
+}
+.quick-nav-strip::-webkit-scrollbar{display:none}
+.portal-body{flex:1;min-height:0;display:flex;overflow:hidden;position:relative}
+.quick-rail{
+  width:64px;flex:none;background:var(--panel);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;padding:8px 4px;gap:6px;
+  overflow-y:auto;
+}
+@media(max-width:768px){.quick-rail{display:none}}
+.rail-btn{
+  width:48px;height:44px;border-radius:11px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:16px;color:var(--muted);
+  border:1px solid transparent;transition:.15s;
+}
+.rail-btn span{font-size:9px;font-weight:700}
+.rail-btn:hover,.rail-btn.active{background:var(--hover);color:var(--text);border-color:var(--border)}
+.rail-btn.active{border-right:3px solid var(--accent);color:var(--accent)}
+
+.portal-main{flex:1;min-width:0;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.portal-container{max-width:1240px;margin:0 auto;padding-bottom:44px}
+
+#navDrawer{
+  right:0;width:min(310px,86vw);
+  border-left:2px solid var(--accent);
+  transform:translateX(100%);
+  box-shadow:-12px 0 35px var(--shadow);
+  z-index:75;
+}
+#navDrawer.open{transform:translateX(0)}
+.nav-head{padding:14px 16px;background:linear-gradient(135deg,var(--panel2),var(--panel));border-bottom:1px solid var(--border)}
+.nav-head-row{display:flex;align-items:center;justify-content:space-between}
+.nav-slogan{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px}
+.nav-scroll{flex:1;overflow-y:auto;padding:8px 10px}
+.nav-sec-title{font-size:10.5px;font-weight:800;color:var(--accent);padding:10px 8px 4px;letter-spacing:.5px}
+.nav-item{
+  width:100%;display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;
+  color:var(--text);text-align:right;transition:.12s;margin-bottom:2px;
+}
+.nav-item:hover,.nav-item.active{background:var(--hover);color:var(--accent)}
+.nav-item.active{border-right:3px solid var(--accent)}
+.nav-item .ni-ico{width:22px;text-align:center;font-size:15px}
+.nav-item .ni-badge{
+  margin-inline-start:auto;font-size:10px;padding:2px 7px;border-radius:99px;
+  background:var(--bg);border:1px solid var(--border);color:var(--muted);
+}
+.nav-foot{
+  padding:10px 12px;border-top:1px solid var(--border);background:var(--panel2);
+  display:flex;flex-direction:column;gap:8px;
+}
+
+.sec-banner,.wb-card{
+  background:linear-gradient(135deg,var(--panel),var(--panel2));
+  border:1px solid var(--border);border-right:4px solid var(--accent);
+  border-radius:14px;padding:16px;margin-bottom:16px;
+}
+.sec-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.sec-banner h2{margin:0 0 4px;font-size:18px;font-weight:800;color:var(--burgundy)}
+.sec-banner p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.grid,.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.grid-2,.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:15px;position:relative;transition:.15s;
+}
+.card:hover{border-color:var(--accent)}
+.card h3,.srv-title{margin:0 0 6px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px;color:var(--royal-blue)}
+.card p,.srv-sub{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.stat-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.stat-card .sc-lbl,.k{font-size:12px;color:var(--muted);font-weight:700}
+.stat-card .sc-val,.v{font-size:20px;font-weight:900;margin-top:4px;font-family:"Orbitron","Cairo",sans-serif;color:var(--burgundy)}
+.stat-card .sc-ico{font-size:24px;opacity:.85}
+.tag-pill,.tag,.pill,.svc-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid var(--border);background:var(--panel2)}
+.tag-free,.tag.ok,.pill.running,.svc-badge.free{background:rgba(74,222,128,.14);color:var(--ok);border-color:rgba(74,222,128,.35)}
+body.light-mode .tag-free,body.light-mode .tag.ok,body.light-mode .pill.running{color:#065f46;background:#ecfdf5}
+.tag-paid,.tag.mid,.pill.installing{background:rgba(250,204,21,.14);color:var(--warn);border-color:rgba(250,204,21,.35)}
+body.light-mode .tag-paid,body.light-mode .tag.mid{color:#800020;background:#fff1f2;border-color:#fecdd3}
+.tag-run{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
+.tag-boot{background:rgba(56,189,248,.16);color:var(--info);border:1px solid rgba(56,189,248,.45)}
+.tag-stop,.pill.offline{background:rgba(139,139,139,.15);color:var(--muted);border:1px solid var(--border)}
+.tag-ban,.tag.bad,.pill.banned,.svc-badge.paid{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.35)}
+.tag-pro{background:rgba(168,85,247,.16);color:#c084fc;border:1px solid rgba(168,85,247,.4)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+.countdown-banner{
+  background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(74,222,128,.12));
+  border:1px solid var(--info);border-radius:12px;padding:12px 14px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.countdown-num{
+  font-family:"Orbitron",sans-serif;font-size:20px;font-weight:900;color:var(--info);
+  background:rgba(0,0,0,.35);padding:4px 12px;border-radius:8px;
+}
+
+.table-wrap,.panel{width:100%;overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:13px;margin-bottom:16px}
+table.nx-table,table.table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px}
+table.nx-table th,table.table th{text-align:right;padding:11px 12px;background:linear-gradient(90deg,#0f3d7a,#800020);color:#fff;font-weight:800;border-bottom:1px solid var(--border)}
+table.nx-table td,table.table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.nx-table tr:last-child td,table.table tr:last-child td{border-bottom:0}
+table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.05)}
+
+.console-box,.console{
+  background:#05070a;color:#4ade80;border:2px solid rgba(230,57,70,.35);border-radius:12px;
+  padding:12px;font-family:"JetBrains Mono","IBM Plex Mono",monospace;font-size:12px;
+  height:320px;overflow-y:auto;direction:ltr;text-align:left;line-height:1.65;
+  white-space:pre-wrap;word-break:break-word;
+}
+.console-line-sys{color:#38bdf8}
+.console-line-err{color:#f87171}
+.console-line-cmd{color:#facc15}
+
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.choice-card{
+  background:var(--panel2);border:2px solid var(--border);border-radius:12px;
+  padding:12px;cursor:pointer;transition:.14s;text-align:right;
+}
+.choice-card:hover{border-color:var(--muted)}
+.choice-card.selected{border-color:var(--accent);background:rgba(230,57,70,.09)}
+.choice-card .cc-top{display:flex;align-items:center;justify-content:space-between;font-size:20px;margin-bottom:6px}
+.choice-card .cc-name{font-weight:800;font-size:13.5px}
+.choice-card .cc-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+.guide-section,.services-section{
+  margin-top:18px;padding:20px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--border);border-top:4px solid var(--accent);
+}
+.guide-section h2,.services-section h2{margin:0 0 12px 0;font-size:18px;font-weight:900;color:var(--burgundy)}
+.guide-section h3{margin:16px 0 8px 0;font-size:15px;font-weight:800;color:var(--royal-blue)}
+.guide-list{margin:6px 0 0 0;padding-right:18px;line-height:1.8;font-size:13px;color:var(--text)}
+.guide-list li{margin-bottom:8px}
+.guide-box,.svc-card{
+  border:1px solid var(--border);background:var(--panel2);border-radius:13px;padding:14px;
+}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.svc-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.svc-price{font-weight:900;color:var(--accent);font-size:13px}
+.feature-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;margin-left:6px;margin-bottom:4px;
+  border-radius:999px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--royal-blue);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;
+  transition:.14s ease;
+}
+.feature-btn:hover{
+  transform:translateY(-1px);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-color:transparent;color:#fff;
+}
+
+.console-split{display:grid;grid-template-columns:1fr 310px;gap:14px;padding:14px}
+@media(max-width:920px){.console-split{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:9px}
+.btn-block{
+  width:100%;padding:11px 12px;border-radius:11px;
+  border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  font-weight:800;cursor:pointer;transition:.14s;text-align:center;
+}
+.btn-block:hover:not(:disabled){border-color:var(--accent)}
+.btn-block:disabled{opacity:.45;cursor:not-allowed}
+.btn-block.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+.btn-block.danger{background:rgba(239,68,68,.12);border-color:var(--danger);color:var(--danger)}
+.stat{
+  border:1px solid var(--border);background:var(--panel2);border-radius:12px;
+  padding:10px 12px;display:flex;gap:10px;align-items:center;
+}
+.stat .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--border)}
+.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.stat b{display:block;margin-top:2px;font-size:12.5px}
+.name-link{color:var(--royal-blue);font-weight:800;cursor:pointer}
+.name-link:hover{text-decoration:underline}
+
+#app{
+  height:100%;
+  padding-top:var(--safe-top);
+  padding-bottom:var(--safe-bottom);
+  padding-left:var(--safe-left);
+  padding-right:var(--safe-right);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#topbar{
+  height:var(--topbar);flex:none;display:flex;align-items:center;gap:6px;
+  padding:6px 8px;background:var(--panel);border-bottom:2px solid var(--accent);z-index:10;
+}
+.icon{
+  width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text);
+  font-size:17px;transition:.12s;flex:none;
+}
+.icon:active{background:var(--accent);color:#fff;transform:scale(.94)}
+.icon.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+#title{flex:1;min-width:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
+#title b{color:var(--text);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#tabs{
+  height:var(--tabs);flex:none;display:flex;align-items:stretch;
+  overflow-x:auto;overflow-y:hidden;background:var(--panel2);
+  border-bottom:1px solid var(--border);direction:ltr;scroll-behavior:smooth;
+}
+#tabs::-webkit-scrollbar{height:0}
+.tab{
+  flex:none;display:flex;align-items:center;gap:7px;padding:0 11px;
+  border-right:1px solid var(--border);font-size:12px;color:var(--muted);
+  background:var(--panel2);transition:.15s;max-width:190px;cursor:pointer;
+  user-select:none;white-space:nowrap;
+}
+.tab.active{color:var(--text);background:var(--bg);box-shadow:inset 0 -2px var(--accent)}
+.tab.dirty .name::after{content:" ●";color:var(--accent);font-size:14px}
+.tab .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.tab .x{color:var(--muted);font-size:14px;padding:0 4px;border-radius:4px;transition:.12s;flex:none}
+.tab .x:hover{background:var(--accent);color:#fff}
+
+#work{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+#editor{flex:1;min-width:0;min-height:0;direction:ltr;position:relative}
+
+#status{
+  height:var(--status);flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px;font-size:10px;color:var(--muted);background:var(--panel2);direction:ltr;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;overflow:hidden;white-space:nowrap;
+  border-top:1px solid var(--border);
+}
+#status .grp{display:flex;gap:6px;align-items:center;min-width:0}
+#status .item{cursor:pointer;padding:2px 4px;border-radius:3px;transition:.12s}
+#status .item:active{background:var(--hover);color:var(--text)}
+#status .sep{color:var(--border)}
+
+#overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55;display:none;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s;
+}
+#overlay.show{display:block;opacity:1}
+
+.drawer{
+  position:fixed;top:0;bottom:0;width:min(300px,86vw);background:var(--panel);
+  z-index:60;display:flex;flex-direction:column;transition:transform .26s cubic-bezier(.4,0,.2,1);
+  padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);will-change:transform;
+}
+#explorer{right:0;border-left:2px solid var(--accent);transform:translateX(100%);box-shadow:-12px 0 35px var(--shadow)}
+#explorer.open{transform:translateX(0)}
+#outline{left:0;border-right:2px solid var(--accent);transform:translateX(-100%);box-shadow:12px 0 35px var(--shadow)}
+#outline.open{transform:translateX(0)}
+
+.drawerHead{
+  height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:1.5px;
+  color:var(--muted);text-transform:uppercase;font-weight:800;
+}
+.drawerHead .title{color:var(--text);font-size:12px;letter-spacing:.5px}
+.drawerHead .actions{display:flex;gap:4px}
+.drawerHead .actions button{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--border);
+  color:var(--muted);font-size:13px;display:inline-flex;align-items:center;justify-content:center;
+}
+.drawerHead .actions button:active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+#tree{flex:1;overflow-y:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
+.treeItem{
+  display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:13px;
+  color:var(--text);cursor:pointer;user-select:none;white-space:nowrap;direction:rtl;min-height:36px;
+}
+.treeItem:active,.treeItem:hover{background:var(--hover)}
+.treeItem.active{background:var(--hover);border-right:3px solid var(--accent);padding-right:7px}
+.treeItem .ico{font-size:14px;width:18px;text-align:center;flex:none}
+.treeItem .nm{
+  flex:1;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12.5px;
+}
+.treeItem .caret{font-size:9px;width:12px;text-align:center;color:var(--muted);flex:none}
+.treeChildren{padding-inline-start:14px}
+
+.drawerFooter{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--panel2)}
+.linkBtn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 12px;
+  border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);
+  font-size:13px;font-weight:700;text-decoration:none;
+}
+.linkBtn .lb-sub{font-size:11px;color:var(--muted);font-weight:500;direction:ltr}
+
+#outlineList{flex:1;overflow-y:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
+.outItem{
+  padding:8px 12px;font-size:12px;color:var(--text);cursor:pointer;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;
+  border-right:2px solid transparent;min-height:34px;display:flex;align-items:center;gap:6px;
+}
+.outItem .oico{color:var(--accent);font-size:11px;flex:none}
+.outItem.level1{font-weight:600}
+.outItem.level2{padding-left:24px}
+.outItem.level3{padding-left:36px;font-size:11px;color:var(--muted)}
+.outlineEmpty{padding:24px 16px;text-align:center;color:var(--muted);font-size:12px}
+
+.modal{
+  position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);
+  display:none;align-items:center;justify-content:center;padding:18px;
+  padding-top:calc(18px + var(--safe-top));padding-bottom:calc(18px + var(--safe-bottom));
+}
+.modal.show{display:flex;animation:fadeIn .16s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.box{
+  width:100%;max-width:480px;background:var(--panel);border:2px solid var(--accent);
+  border-radius:15px;overflow:hidden;box-shadow:0 20px 60px #000;max-height:86dvh;
+  display:flex;flex-direction:column;animation:popIn .2s cubic-bezier(.2,.9,.3,1.1);
+}
+@keyframes popIn{from{transform:scale(.94);opacity:.6}to{transform:scale(1);opacity:1}}
+.boxHead{
+  padding:14px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;
+}
+.boxBody{padding:16px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.boxActions{display:flex;gap:8px;padding:0 16px 16px;flex-direction:row;flex:none}
+.boxActions button{flex:1;padding:12px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:600;font-size:14px}
+.boxActions .ok{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff}
+.boxActions .danger{background:var(--danger);border:0;color:#fff}
+
+.input,.select,.textarea,.field{
+  width:100%;padding:11px 12px;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:9px;outline:none;font-size:14px;
+}
+.select{-webkit-appearance:none;appearance:none;padding-left:32px}
+.input:focus,.select:focus,.textarea:focus,.field:focus{border-color:var(--accent)}
+.label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.row{margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+#cmdCenter{
+  position:fixed;z-index:150;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.96);width:min(560px,94vw);max-height:80dvh;
+  background:var(--panel);border:1px solid var(--accent);border-radius:14px;
+  box-shadow:0 20px 70px rgba(0,0,0,.85);display:none;flex-direction:column;
+  overflow:hidden;opacity:0;transition:.18s;
+}
+#cmdCenter.show{display:flex;opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cmdHead{
+  padding:12px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:800;letter-spacing:2px;font-size:12px;text-align:center;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+.cmdSearch{
+  width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--border);
+  background:var(--bg);color:var(--text);outline:none;font-size:14px;direction:rtl;
+}
+.cmdList{overflow-y:auto;max-height:60dvh;-webkit-overflow-scrolling:touch}
+.cmdItem{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13px;
+  border-bottom:1px solid var(--border);cursor:pointer;min-height:46px;
+}
+.cmdItem:active,.cmdItem.sel,.cmdItem:hover{background:var(--hover);border-right:3px solid var(--accent);padding-right:13px}
+.cmdItem .key{
+  margin-inline-start:auto;font-size:10px;color:var(--muted);
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--bg);
+  border:1px solid var(--border);padding:2px 6px;border-radius:4px;
+}
+.cmdItem .num{
+  width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--bg);border:1px solid var(--border);border-radius:4px;
+  font-size:10px;color:var(--accent);font-family:monospace;flex:none;
+}
+.cmdEmpty{padding:32px;text-align:center;color:var(--muted);font-size:12px}
+
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--panel);
+  border-top:2px solid var(--accent);border-radius:18px 18px 0 0;
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+  max-height:75dvh;display:flex;flex-direction:column;
+  box-shadow:0 -12px 40px rgba(0,0,0,.6);padding-bottom:var(--safe-bottom);
+}
+#sheet.show{transform:translateY(0)}
+.sheetHead{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:13px;position:relative}
+.sheetHead::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:40px;height:4px;background:var(--border);border-radius:4px}
+.sheetBody{overflow-y:auto;padding:6px 0 24px;flex:1;-webkit-overflow-scrolling:touch}
+.sheetItem{display:flex;align-items:center;gap:12px;padding:14px 18px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--border);min-height:50px}
+.sheetItem:active,.sheetItem:hover{background:var(--hover)}
+.sheetItem.danger{color:var(--danger)}
+.sheetItem .ico{font-size:17px;width:22px;text-align:center;flex:none}
+
+#toast{
+  position:fixed;z-index:250;bottom:calc(28px + var(--safe-bottom));left:50%;
+  transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  padding:10px 20px;border-radius:22px;font-size:12.5px;font-weight:700;
+  transition:.24s;white-space:nowrap;max-width:92vw;overflow:hidden;
+  text-overflow:ellipsis;box-shadow:0 6px 24px rgba(0,0,0,.45);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.ok{background:linear-gradient(135deg,#16a34a,#15803d)}
+#toast.warn{background:linear-gradient(135deg,#eab308,#ca8a04)}
+#toast.err{background:linear-gradient(135deg,#dc2626,#991b1b)}
+
+#findBar{
+  position:fixed;z-index:32;top:calc(var(--safe-top) + var(--topbar) + var(--tabs) + 8px);
+  right:calc(8px + var(--safe-right));left:calc(8px + var(--safe-left));
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);padding:8px;display:none;flex-direction:column;gap:6px;
+}
+#findBar.show{display:flex}
+#findBar .fr-row{display:flex;align-items:center;gap:5px}
+#findBar input{flex:1;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:7px;outline:none;font-size:13px;color:var(--text);min-width:60px}
+#findBar input:focus{border-color:var(--accent)}
+#findBar button{padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:12px;cursor:pointer;flex:none;min-width:34px}
+#findBar button:active{background:var(--accent);color:#fff}
+#findBar .fr-info{font-size:11px;color:var(--muted);padding:0 6px;min-width:50px;text-align:center;font-family:monospace}
+#findBar button.active{background:var(--accent);color:#fff}
+
+#loader{
+  position:fixed;inset:0;z-index:300;overflow:hidden;background:#030507;
+  font-family:"Orbitron",Arial,sans-serif;color:#fff;transition:opacity .45s ease;
+}
+#loader.hidden{opacity:0;pointer-events:none}
+#loader:before{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 50% 48%,rgba(0,195,255,.12),transparent 27%),radial-gradient(circle at 20% 20%,rgba(83,0,255,.08),transparent 30%);
+}
+#loader .grid{
+  position:fixed;inset:-30%;opacity:.18;
+  background-image:linear-gradient(rgba(0,190,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,190,255,.18) 1px,transparent 1px);
+  background-size:55px 55px;transform:perspective(500px) rotateX(65deg) translateY(28%);animation:gridMove 8s linear infinite;
+}
+@keyframes gridMove{to{transform:perspective(500px) rotateX(65deg) translateY(34%)}}
+#loader .wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#loader .hud{position:absolute;width:min(84vw,440px);height:min(84vw,440px);border-radius:50%;border:1px solid rgba(0,220,255,.13)}
+#loader .hud:before{content:"";position:absolute;inset:18px;border-radius:50%;border:1px dashed rgba(0,220,255,.2);animation:spin 18s linear infinite}
+#loader .arc{
+  position:absolute;width:min(84vw,440px);height:min(84vw,440px);border-radius:50%;
+  border:5px solid transparent;border-top-color:#00d9ff;border-right-color:#1f8bff;
+  filter:drop-shadow(0 0 12px #00d0ff);animation:spin 2.2s linear infinite;
+}
+#loader .arc2{
+  position:absolute;width:min(66vw,350px);height:min(66vw,350px);border-radius:50%;
+  border:2px solid transparent;border-bottom-color:#ff2d55;border-left-color:#ff8a00;
+  filter:drop-shadow(0 0 10px rgba(255,45,85,.7));animation:spinRev 3s linear infinite;
+}
+#loader .center{text-align:center;z-index:2}
+#loader .logo{font-size:clamp(30px,8vw,64px);font-weight:900;letter-spacing:10px;text-indent:10px;text-shadow:0 0 16px rgba(0,217,255,.5)}
+#loader .logo span{color:#00d9ff}
+#loader .line{width:210px;height:2px;margin:14px auto 12px;background:linear-gradient(90deg,transparent,#00d9ff,transparent)}
+#loader .sub{font-size:10px;letter-spacing:4px;text-indent:4px;color:rgba(255,255,255,.65)}
+#loader .bar{width:210px;height:3px;background:rgba(255,255,255,.1);margin:14px auto 0;overflow:hidden;border-radius:9px}
+#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00d9ff,#0077ff,#ff2d55);box-shadow:0 0 10px #00d9ff;transition:width .18s ease-out}
+#loader .pct{font-size:10px;letter-spacing:2px;color:#00d9ff;margin-top:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="grid"></div>
+  <div class="wrap">
+    <div class="hud"></div>
+    <div class="arc"></div>
+    <div class="arc2"></div>
+    <div class="center">
+      <div class="logo">EH<span>A</span>B</div>
+      <div class="line"></div>
+      <div class="sub">LOADING VPS</div>
+      <div class="bar"><i id="loaderBar"></i></div>
+      <div class="pct" id="loaderPct">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 1. صفحة تسجيل الدخول ==================== -->
+<section id="viewLogin" class="page-screen active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">𝗘𝗛<span>𝗔</span>𝗕 VPS</div>
+        <span class="auth-badge">🏠 تسجيل الدخول</span>
+      </div>
+      <h1 class="auth-title">🏠 تسجيل الدخول — HOST 𝗘𝗛𝗔𝗕</h1>
+      <p class="auth-sub">سجّل الدخول إلى حسابك لإدارة خوادمك وملفاتك وخدماتك.</p>
+
+      <div class="auth-info-box">
+        🔑 <b>حساب الأدمن الافتراضي:</b> اسم المستخدم <span class="mono">admin</span> · كلمة المرور <span class="mono">admin123</span><br>
+        <span style="color:var(--muted)">صلاحيات الأدمن مقتصرة على المشرفين · تواصل: @Y_20_20</span>
+      </div>
+
+      <div id="loginErr" class="auth-err"></div>
+      <div id="loginOk" class="auth-ok"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="row" style="display:block">
+          <label class="label">اسم المستخدم</label>
+          <input class="input mono" id="loginUser" placeholder="اسم المستخدم" autocomplete="username" required>
+        </div>
+        <div class="row" style="display:block">
+          <label class="label">كلمة المرور</label>
+          <input class="input mono" id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-primary" id="loginSubmitBtn">🔐 دخول</button>
+      </form>
+
+      <div style="margin-top:10px">
+        <button type="button" class="btn-secondary" id="goRegisterBtn">✨ إنشاء حساب جديد</button>
+      </div>
+
+      <div class="auth-foot">
+        استخدم بيانات حسابك للدخول · تواصل <a href="https://t.me/Y_20_20" target="_blank" rel="noopener">@Y_20_20</a> · قناة التحديثات <a href="https://t.me/Aehabbb" target="_blank" rel="noopener">@Aehabbb</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. صفحة إنشاء حساب ==================== -->
+<section id="viewRegister" class="page-screen">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">𝗘𝗛<span>𝗔</span>𝗕 VPS</div>
+        <span class="auth-badge">✨ إنشاء حساب</span>
+      </div>
+      <h1 class="auth-title">✨ إنشاء حساب جديد</h1>
+      <p class="auth-sub">سجّل حسابك الآن للوصول إلى لوحة التحكم، إنشاء السيرفرات، وإدارة المشاريع في مكان واحد.</p>
+
+      <div class="auth-info-box">
+        • المستخدم العادي يحصل على <b>سيرفرات مجانية + 1000 جيجا</b> فور التسجيل.<br>
+        • المستخدم المميز <b>PRO / Premium</b> يحصل على موارد مضاعفة بدون إيقاف تلقائي.<br>
+        • لزيادة الحد أو الترقية تواصل على تيليجرام: <b>@Y_20_20</b>
+      </div>
+
+      <div id="regErr" class="auth-err"></div>
+      <div id="regOk" class="auth-ok"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="row" style="display:block">
+          <label class="label">اسم المستخدم (3 - 24 حرفاً / أرقام / _ / .)</label>
+          <input class="input mono" id="regUser" placeholder="username" autocomplete="username" required>
+        </div>
+        <div class="row" style="display:block">
+          <label class="label">البريد الإلكتروني</label>
+          <input class="input mono" id="regEmail" type="email" placeholder="user@example.com" autocomplete="email" required>
+        </div>
+        <div class="row" style="display:block">
+          <label class="label">كلمة المرور (6 أحرف فأكثر)</label>
+          <input class="input mono" id="regPass" type="password" placeholder="••••••" autocomplete="new-password" required>
+        </div>
+        <div class="row" style="display:block">
+          <label class="label">تأكيد كلمة المرور</label>
+          <input class="input mono" id="regPass2" type="password" placeholder="••••••" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn-primary" id="regSubmitBtn">✨ إنشاء الحساب</button>
+      </form>
+
+      <div style="margin-top:10px">
+        <button type="button" class="btn-secondary" id="goLoginBtn">🏠 العودة للدخول</button>
+      </div>
+
+      <div class="auth-foot">
+        تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank" rel="noopener">@Y_20_20</a> · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" rel="noopener">@Aehabbb</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. المنصة المتكاملة ==================== -->
+<section id="viewPortal" class="page-screen">
+  <header class="portal-top">
+    <div style="display:flex;align-items:center;gap:8px;flex:none">
+      <button class="icon" id="navMenuBtn" title="القائمة الجانبية">☰</button>
+      <div class="portal-brand" style="cursor:pointer" onclick="navigatePortal('home')">
+        <div>
+          <div class="logo-txt">𝗘𝗛<span>𝗔</span>𝗕 • VPS</div>
+          <div class="host-sub" id="pyHostTxt">Python Host: active</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-top-actions">
+      <button class="btn-sm" onclick="navigatePortal('home')">🏠 الرئيسية</button>
+      <button class="btn-sm acc" onclick="openQuickNewServerModal()">➕ سيرفر جديد</button>
+      <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ محرر الأكواد</button>
+      <button class="btn-sm danger" onclick="openDeleteServerByNameModal()">🗑️ حذف سيرفر</button>
+      <button class="btn-sm" id="topAdminBtn" style="display:none" onclick="navigatePortal('admin')">🛡️ لوحة الأدمن</button>
+      <a class="btn-sm" href="https://t.me/Y_20_20" target="_blank" rel="noopener">📩 @Y_20_20</a>
+      <span class="pill-stat" id="topBalancePill">💰 €0.00</span>
+      <button class="icon" id="themeToggleBtn" title="تبديل السمة الفاتحة / الداكنة">🌓</button>
+      <button class="btn-sm" onclick="logoutUser()">🚪 خروج</button>
+    </div>
+  </header>
+
+  <div class="quick-nav-strip">
+    <button class="btn-sm" onclick="navigatePortal('home')">🏠 الرئيسية</button>
+    <button class="btn-sm" onclick="navigatePortal('dashboard')">📊 لوحة تحكم</button>
+    <button class="btn-sm" onclick="navigatePortal('servers')">🖥️ خوادمك</button>
+    <button class="btn-sm" onclick="navigatePortal('create-server')">➕ إنشاء خادم</button>
+    <button class="btn-sm" onclick="navigatePortal('console')">📟 الكونسول والملفات</button>
+    <button class="btn-sm" onclick="navigatePortal('services')">🛒 الخدمات</button>
+    <button class="btn-sm" onclick="navigatePortal('billing')">👑 الفوترة و PRO</button>
+    <button class="btn-sm" onclick="navigatePortal('free-claims')">🎁 المطالبات المجانية</button>
+    <button class="btn-sm" onclick="navigatePortal('websites')">🌐 مواقع الويب</button>
+    <button class="btn-sm" onclick="navigatePortal('github')">🐙 GitHub</button>
+    <button class="btn-sm" onclick="navigatePortal('ai')">🤖 الذكاء الاصطناعي</button>
+    <button class="btn-sm" onclick="navigatePortal('settings')">⚙️ الإعدادات</button>
+    <button class="btn-sm" onclick="navigatePortal('support')">🛟 الدعم</button>
+  </div>
+
+  <div class="portal-body">
+    <nav class="quick-rail">
+      <button class="rail-btn active" data-sec="home" onclick="navigatePortal('home')" title="الرئيسية">🏠<span>الرئيسية</span></button>
+      <button class="rail-btn" data-sec="dashboard" onclick="navigatePortal('dashboard')" title="لوحة تحكم">📊<span>لوحة تحكم</span></button>
+      <button class="rail-btn" data-sec="servers" onclick="navigatePortal('servers')" title="خوادمك">🖥️<span>خوادمك</span></button>
+      <button class="rail-btn" data-sec="create-server" onclick="navigatePortal('create-server')" title="إنشاء خادم">➕<span>إنشاء</span></button>
+      <button class="rail-btn" data-sec="console" onclick="navigatePortal('console')" title="الكونسول والملفات">📟<span>الكونسول</span></button>
+      <button class="rail-btn" data-sec="services" onclick="navigatePortal('services')" title="الخدمات">🛒<span>الخدمات</span></button>
+      <button class="rail-btn" data-sec="billing" onclick="navigatePortal('billing')" title="الفوترة وPRO">👑<span>PRO</span></button>
+      <button class="rail-btn" data-sec="support" onclick="navigatePortal('support')" title="الدعم الفني">🛟<span>الدعم</span></button>
+    </nav>
+
+    <main class="portal-main" id="portalMain">
+      <div class="portal-container" id="portalContent"></div>
+    </main>
+  </div>
+</section>
+
+<!-- القائمة الجانبية المنزلقة -->
+<aside id="navDrawer" class="drawer">
+  <div class="nav-head">
+    <div class="nav-head-row">
+      <span style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px">𝗘𝗛𝗔𝗕 <span style="color:var(--accent)">VPS</span></span>
+      <span style="color:var(--accent);font-size:14px">✦</span>
+    </div>
+    <div class="nav-slogan">نستضيف أحلامك · <span id="drawerUserBadge" class="mono" style="color:var(--text)">guest</span></div>
+  </div>
+
+  <div class="nav-scroll">
+    <div class="nav-sec-title">التنقل الرئيسي</div>
+    <button class="nav-item" data-nav="home" onclick="navigatePortal('home');closeAllDrawers()"><span class="ni-ico">🏠</span><span>الرئيسية الكلاسيكية</span></button>
+    <button class="nav-item" data-nav="dashboard" onclick="navigatePortal('dashboard');closeAllDrawers()"><span class="ni-ico">📊</span><span>لوحة تحكم</span></button>
+    <button class="nav-item" data-nav="services" onclick="navigatePortal('services');closeAllDrawers()"><span class="ni-ico">🛒</span><span>الخدمات المجانية والمدفوعة</span></button>
+    <button class="nav-item" data-nav="billing" onclick="navigatePortal('billing');closeAllDrawers()"><span class="ni-ico">👑</span><span>الفوترة وخطط PRO</span></button>
+    <button class="nav-item" data-nav="friends" onclick="navigatePortal('friends');closeAllDrawers()"><span class="ni-ico">👥</span><span>الأصدقاء والدعوات</span></button>
+    <button class="nav-item" data-nav="free-claims" onclick="navigatePortal('free-claims');closeAllDrawers()"><span class="ni-ico">🎁</span><span>المطالبات المجانية</span></button>
+
+    <div class="nav-sec-title">الخوادم والتطوير</div>
+    <button class="nav-item" data-nav="servers" onclick="navigatePortal('servers');closeAllDrawers()"><span class="ni-ico">🖥️</span><span>خوادمك</span><span class="ni-badge" id="drawerSrvCount">0</span></button>
+    <button class="nav-item" data-nav="create-server" onclick="navigatePortal('create-server');closeAllDrawers()"><span class="ni-ico">➕</span><span>إنشاء خادم (بيئات وقواعد بيانات)</span></button>
+    <button class="nav-item" data-nav="console" onclick="navigatePortal('console');closeAllDrawers()"><span class="ni-ico">📟</span><span>الكونسول وإدارة الملفات</span></button>
+    <button class="nav-item" onclick="closeAllDrawers();openCodeEditorScreen()"><span class="ni-ico">✏️</span><span>محرر الأكواد المتكامل</span></button>
+    <button class="nav-item" data-nav="websites" onclick="navigatePortal('websites');closeAllDrawers()"><span class="ni-ico">🌐</span><span>مواقع الويب والنطاقات</span></button>
+    <button class="nav-item" data-nav="store" onclick="navigatePortal('store');closeAllDrawers()"><span class="ni-ico">🛒</span><span>المتجر</span></button>
+    <button class="nav-item" data-nav="github" onclick="navigatePortal('github');closeAllDrawers()"><span class="ni-ico">🐙</span><span>ربط ومزامنة GitHub</span></button>
+
+    <div class="nav-sec-title">الحساب والإدارة</div>
+    <button class="nav-item" data-nav="profile" onclick="navigatePortal('profile');closeAllDrawers()"><span class="ni-ico">👤</span><span>الملف الشخصي</span></button>
+    <button class="nav-item" data-nav="settings" onclick="navigatePortal('settings');closeAllDrawers()"><span class="ni-ico">⚙️</span><span>الإعدادات</span></button>
+    <button class="nav-item" data-nav="ai" onclick="navigatePortal('ai');closeAllDrawers()"><span class="ni-ico">🤖</span><span>اتصالات الذكاء الاصطناعي</span></button>
+    <button class="nav-item" data-nav="invoices" onclick="navigatePortal('invoices');closeAllDrawers()"><span class="ni-ico">🧾</span><span>الفواتير</span></button>
+    <button class="nav-item" data-nav="support" onclick="navigatePortal('support');closeAllDrawers()"><span class="ni-ico">🛟</span><span>الدعم الفني ومركز المساعدة</span></button>
+    <button class="nav-item" id="drawerAdminItem" style="display:none" data-nav="admin" onclick="navigatePortal('admin');closeAllDrawers()"><span class="ni-ico">🛡️</span><span>لوحة الأدمن</span></button>
+  </div>
+
+  <div class="nav-foot">
+    <button class="btn-secondary" onclick="toggleDayNightTheme()">🌓 تبديل السمة الفاتحة / الداكنة</button>
+    <div style="text-align:center;font-size:11px;color:var(--muted)">© 2026 EHAB VPS</div>
+  </div>
+</aside>
+
+<!-- ==================== 4. شاشة محرر الأكواد (Monaco Editor) ==================== -->
+<section id="viewEditor" class="page-screen">
+  <div id="app">
+    <div id="topbar">
+      <button class="icon" id="backToPortalBtn" title="العودة للوحة التحكم">🏠</button>
+      <button class="icon" id="filesBtn" title="المستكشف (Ctrl+B)">📁</button>
+      <button class="icon" id="findBtn" title="بحث (Ctrl+F)">🔍</button>
+      <div id="title"><b id="fname">جاري التحميل...</b></div>
+      <button class="icon" id="outlineBtn" title="بنية الكود">🧭</button>
+      <button class="icon" id="moreBtn" title="الأوامر (Ctrl+Shift+P)">⋮</button>
+      <button class="icon primary" id="saveBtn" title="حفظ (Ctrl+S)">💾</button>
+    </div>
+
+    <div id="tabs"></div>
+
+    <div id="work">
+      <div id="editor"></div>
+    </div>
+
+    <div id="status">
+      <div class="grp">
+        <span id="statPos" class="item" title="الانتقال إلى سطر">Ln 1, Col 1</span>
+        <span class="sep">|</span>
+        <span id="statSel" class="item" style="display:none"></span>
+      </div>
+      <div class="grp">
+        <span id="statIndent" class="item" title="تغيير المسافة البادئة">Spaces: 4</span>
+        <span class="sep">|</span>
+        <span id="statEol" class="item" title="نهاية السطر">LF</span>
+        <span class="sep">|</span>
+        <span id="statLang" class="item">PYTHON</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="findBar">
+  <div class="fr-row">
+    <input id="findInput" placeholder="بحث..." autocomplete="off" spellcheck="false">
+    <button id="findCase" title="حساسية الحروف">Aa</button>
+    <button id="findRegex" title="تعبير نمطي">.*</button>
+    <span class="fr-info" id="findInfo">0/0</span>
+    <button id="findPrev" title="السابق">▲</button>
+    <button id="findNext" title="التالي">▼</button>
+    <button id="findClose" title="إغلاق">✕</button>
+  </div>
+  <div class="fr-row">
+    <input id="replaceInput" placeholder="استبدال بـ..." autocomplete="off" spellcheck="false">
+    <button id="replaceOne">استبدال</button>
+    <button id="replaceAll">الكل</button>
+  </div>
+</div>
+
+<div id="overlay"></div>
+
+<aside id="explorer" class="drawer">
+  <div class="drawerHead">
+    <span class="title">📁 المستكشف</span>
+    <div class="actions">
+      <button id="newFileBtn" title="ملف جديد">+</button>
+      <button id="newFolderBtn" title="مجلد جديد">📂</button>
+      <button id="importBtn" title="استيراد ملفات أو ZIP">📥</button>
+      <button id="exportBtn" title="تصدير ZIP">📦</button>
+    </div>
+  </div>
+  <div id="tree"></div>
+  <div class="drawerFooter">
+    <a class="linkBtn" href="https://t.me/Y_20_20" target="_blank" rel="noopener">
+      <span>🤖</span><span>بوت الاستضافة</span><span class="lb-sub">@Y_20_20</span>
+    </a>
+    <a class="linkBtn" href="https://t.me/Aehabbb" target="_blank" rel="noopener">
+      <span>📢</span><span>قناة التحديثات</span><span class="lb-sub">@Aehabbb</span>
+    </a>
+  </div>
+</aside>
+
+<aside id="outline" class="drawer">
+  <div class="drawerHead">
+    <span class="title">🧭 بنية الكود</span>
+    <div class="actions">
+      <button id="outlineRefresh" title="تحديث">↻</button>
+      <button id="outlineClose" title="إغلاق">✕</button>
+    </div>
+  </div>
+  <div id="outlineList"></div>
+</aside>
+
+<div id="cmdCenter">
+  <div class="cmdHead">COMMAND CENTER</div>
+  <input class="cmdSearch" id="cmdInput" placeholder="اكتب للبحث عن أمر أو ملف..." autocomplete="off">
+  <div class="cmdList" id="cmdList"></div>
+</div>
+
+<div id="sheet">
+  <div class="sheetHead">
+    <span id="sheetTitle">خيارات</span>
+    <button id="sheetClose" style="padding:4px 10px;font-size:18px;color:var(--muted)">✕</button>
+  </div>
+  <div class="sheetBody" id="sheetBody"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="boxHead" id="modalTitle"></div>
+    <div class="boxBody" id="modalBody"></div>
+    <div class="boxActions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileImporter" multiple hidden>
+<input type="file" id="srvFileUploader" multiple hidden>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ==================== شاشة التحميل التمهيدية ==================== */
+(function initBootLoader() {
+  const loader = $("#loader");
+  const bar = $("#loaderBar");
+  const pct = $("#loaderPct");
+  if (!loader) return;
+  let p = 0;
+  const iv = setInterval(() => {
+    p += Math.floor(18 + Math.random() * 24);
+    if (p >= 100) {
+      p = 100;
+      clearInterval(iv);
+      if (bar) bar.style.width = "100%";
+      if (pct) pct.textContent = "100%";
+      setTimeout(() => loader.classList.add("hidden"), 180);
+    } else {
+      if (bar) bar.style.width = p + "%";
+      if (pct) pct.textContent = p + "%";
+    }
+  }, 60);
+})();
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    if (tg.setHeaderColor) tg.setHeaderColor("#121212");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#090909");
+  } catch (e) {}
+}
+const haptic = (type = "light") => {
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (["success", "warning", "error"].includes(type)) tg.HapticFeedback.notificationOccurred(type);
+    else tg.HapticFeedback.impactOccurred(type);
+  } catch (e) {}
+};
+
+let toastTimer;
+const toast = (m, type = "") => {
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = m;
+  el.className = "show " + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+};
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/\\/g, "\\\\");
+}
+
+function copyTextSafe(text, msg = "تم النسخ إلى الحافظة ✅") {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    toast("تعذر الوصول للحافظة", "warn");
+    return;
+  }
+  navigator.clipboard.writeText(text)
+    .then(() => toast(msg, "ok"))
+    .catch(() => toast("تعذر النسخ", "err"));
+}
+
+/* ==================== محرك الاتصال الموحد (API + Local Fallback) ==================== */
+let authToken = localStorage.getItem("ehab_auth_token") || "";
+const SYNC_CHANNEL_NAME = "EHAB_HOST_SYNC_CHANNEL_V1";
+const BOT_BRIDGE_KEY = "EHAB_BOT_SYNC_EVENT_V1";
+const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+
+function setAuthToken(tok) {
+  authToken = tok || "";
+  try {
+    if (authToken) localStorage.setItem("ehab_auth_token", authToken);
+    else localStorage.removeItem("ehab_auth_token");
+  } catch (_) {}
+}
+
+function buildGeneratedUrl(folder) {
+  const safeFolder = String(folder || "server").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const origin = (location.origin && location.origin !== "null" && location.protocol.startsWith("http"))
+    ? location.origin
+    : "https://ehab-vps.app";
+  return `${origin}/srv/${encodeURIComponent(safeFolder)}`;
+}
+
+async function apiRequest(path, method = "GET", body = null) {
+  const headers = { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" };
+  if (authToken) headers["Authorization"] = "Bearer " + authToken;
+  const opts = { method, headers, credentials: "same-origin" };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false) {
+    throw new Error(data.detail || data.message || data.error || "خطأ في الاتصال بالخادم");
+  }
+  return data;
+}
+
+function openModal({ title, html, actions }) {
+  $("#modalTitle").innerHTML = title;
+  $("#modalBody").innerHTML = html;
+  const act = $("#modalActions");
+  act.innerHTML = "";
+  actions.forEach(a => {
+    const b = document.createElement("button");
+    b.className = a.cls || "";
+    b.textContent = a.text;
+    b.onclick = () => { if (a.onClick) a.onClick(closeModal); else closeModal(); };
+    act.appendChild(b);
+  });
+  $("#modal").classList.add("show");
+  const firstInput = $("#modalBody").querySelector("input,textarea,select");
+  if (firstInput) setTimeout(() => firstInput.focus(), 100);
+}
+function closeModal() { $("#modal").classList.remove("show"); }
+$("#modal").onclick = e => { if (e.target === $("#modal")) closeModal(); };
+
+function askInput({ title, label, value = "", placeholder = "", okText = "تأكيد" }) {
+  return new Promise(resolve => {
+    openModal({
+      title,
+      html: `<div class="row" style="display:block"><label class="label">${escapeHtml(label)}</label><input class="input" id="m_in" value="${escapeHtml(value)}" placeholder="${escapeHtml(placeholder)}"></div>`,
+      actions: [
+        { text: "إلغاء", onClick: c => { c(); resolve(null); } },
+        { text: okText, cls: "ok", onClick: c => { const v = $("#m_in").value; c(); resolve(v); } }
+      ]
+    });
+    const inp = $("#m_in");
+    inp.select();
+    inp.onkeydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); const v = inp.value; closeModal(); resolve(v); }
+      if (e.key === "Escape") { closeModal(); resolve(null); }
+    };
+  });
+}
+
+function askConfirm({ title, message, okText = "تأكيد", danger = false }) {
+  return new Promise(resolve => {
+    openModal({
+      title,
+      html: `<p style="margin:0;line-height:1.7">${message}</p>`,
+      actions: [
+        { text: "إلغاء", onClick: c => { c(); resolve(false); } },
+        { text: okText, cls: danger ? "danger" : "ok", onClick: c => { c(); resolve(true); } }
+      ]
+    });
+  });
+}
+
+function openSheet(title, items) {
+  $("#sheetTitle").textContent = title;
+  const body = $("#sheetBody");
+  body.innerHTML = "";
+  items.forEach(item => {
+    if (item.sep) {
+      const hr = document.createElement("div");
+      hr.style.cssText = "height:6px;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border)";
+      body.appendChild(hr);
+      return;
+    }
+    const d = document.createElement("div");
+    d.className = "sheetItem" + (item.danger ? " danger" : "");
+    d.innerHTML = `<span class="ico">${item.ico || "•"}</span><span>${escapeHtml(item.text)}</span>`;
+    d.onclick = () => {
+      haptic("light");
+      closeSheet();
+      item.onClick && item.onClick();
+    };
+    body.appendChild(d);
+  });
+  $("#overlay").classList.add("show");
+  $("#sheet").classList.add("show");
+}
+function closeSheet() {
+  $("#sheet").classList.remove("show");
+  if (!$("#explorer").classList.contains("open") &&
+      !$("#outline").classList.contains("open") &&
+      !$("#navDrawer").classList.contains("open") &&
+      !$("#cmdCenter").classList.contains("show")) {
+    $("#overlay").classList.remove("show");
+  }
+}
+$("#sheetClose").onclick = closeSheet;
+
+function closeAllDrawers() {
+  $("#explorer").classList.remove("open");
+  $("#outline").classList.remove("open");
+  $("#navDrawer").classList.remove("open");
+  $("#cmdCenter").classList.remove("show");
+  $("#sheet").classList.remove("show");
+  $("#overlay").classList.remove("show");
+}
+$("#overlay").onclick = closeAllDrawers;
+
+function openDrawer(id) {
+  const target = $(id);
+  const isOpen = target.classList.contains("open");
+  closeAllDrawers();
+  if (!isOpen) {
+    target.classList.add("open");
+    $("#overlay").classList.add("show");
+    haptic("light");
+  }
+}
+
+$("#navMenuBtn").onclick = () => openDrawer("#navDrawer");
+$("#filesBtn").onclick = () => openDrawer("#explorer");
+$("#outlineBtn").onclick = () => { updateOutline(); openDrawer("#outline"); };
+$("#outlineClose").onclick = closeAllDrawers;
+$("#outlineRefresh").onclick = () => { updateOutline(); toast("تم تحديث البنية"); };
+
+/* ==================== قاعدة البيانات الموحدة ==================== */
+const PLATFORM_KEY = "ehab_vps_unified_db_v3";
+
+const RUNTIMES_CATALOG = [
+  { id: "python", icon: "🐍", name: "Python", desc: "البوتات والسكريبتات", main: "main.py", starter: "import time\nprint('EHAB VPS Python Bot Started!')\nwhile True:\n    time.sleep(60)\n" },
+  { id: "nodejs", icon: "🟨", name: "Node.js", desc: "بوتات وواجهات API", main: "index.js", starter: "console.log('EHAB VPS Node.js Server Running!');\nsetInterval(() => {}, 60000);\n" },
+  { id: "java", icon: "☕", name: "Java", desc: "بوتات وتطبيقات JVM", main: "Main.java", starter: "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"EHAB VPS Java Ready!\");\n  }\n}\n" },
+  { id: "bun", icon: "🥟", name: "Bun", desc: "JS و TS بسرعة عالية", main: "index.ts", starter: "console.log(\"EHAB VPS Bun Runtime Active!\");\n" },
+  { id: "rust", icon: "⚙️", name: "Rust / Go / C++", desc: "ملفات تنفيذية مُصرّفة", main: "main.rs", starter: "fn main() {\n    println!(\"EHAB VPS Compiled Binary Running!\");\n}\n" },
+  { id: "csharp", icon: "🔷", name: "C#", desc: "بوتات وتطبيقات .NET", main: "Program.cs", starter: "using System;\nclass Program { static void Main() => Console.WriteLine(\"EHAB VPS C# Active!\"); }\n" },
+  { id: "lua", icon: "🌙", name: "Lua", desc: "بوتات وتطبيقات خفيفة", main: "main.lua", starter: "print(\"EHAB VPS Lua Script Started!\")\n" },
+  { id: "deno", icon: "🦕", name: "Deno", desc: "سكريبتات صغيرة آمنة", main: "main.ts", starter: "console.log(\"EHAB VPS Deno Ready!\");\n" },
+  { id: "php", icon: "🐘", name: "PHP", desc: "متوافق مع Laravel & Web", main: "index.php", starter: "<?php\necho \"EHAB VPS PHP Server Online!\";\n" }
+];
+
+const DATABASES_CATALOG = [
+  { id: "mongodb", icon: "🍃", name: "MongoDB", desc: "قاعدة بيانات مستندات", main: "mongo.conf", starter: "port: 27017\nbindIp: 127.0.0.1\n" },
+  { id: "redis", icon: "🟥", name: "Redis", desc: "التخزين المؤقت وقوائم الانتظار", main: "redis.conf", starter: "port 6379\nmaxmemory 256mb\n" },
+  { id: "postgres", icon: "🐘", name: "PostgreSQL", desc: "قاعدة SQL علائقية", main: "postgresql.conf", starter: "listen_addresses = 'localhost'\nport = 5432\n" },
+  { id: "mysql", icon: "🐬", name: "MySQL / MariaDB", desc: "قاعدة بيانات علائقية", main: "my.cnf", starter: "[mysqld]\nport=3306\n" }
+];
+
+const SERVICES_CATALOG = [
+  {
+    id: "free-py-bot", badge: "مجاني", free: true, price: 0,
+    title: "قالب بوت بايثون جاهز (PY)",
+    desc: "ينشئ مشروع بايثون بملف تشغيل main.py جاهز للتشغيل الفوري بدون رسوم.",
+    btn: "تفعيل الخدمة المجانية (PY)", runtime: "python", mainFile: "main.py",
+    code: "# قالب بوت تيليجرام بايثون جاهز - EHAB VPS\nimport os\nimport time\n\nTOKEN = os.getenv('BOT_TOKEN', '')\n\ndef start_bot():\n    print('🚀 تم تشغيل بوت بايثون بنجاح على EHAB VPS')\n    while True:\n        time.sleep(30)\n\nif __name__ == '__main__':\n    start_bot()\n"
+  },
+  {
+    id: "free-js-srv", badge: "مجاني", free: true, price: 0,
+    title: "قالب سيرفر Node.js جاهز (JS)",
+    desc: "ينشئ مشروع جافا سكريبت بملف تشغيل index.js جاهز للتشغيل الفوري بدون رسوم.",
+    btn: "تفعيل الخدمة المجانية (JS)", runtime: "nodejs", mainFile: "index.js",
+    code: "// قالب سيرفر Node.js جاهز - EHAB VPS\nconst http = require('http');\nconst PORT = process.env.PORT || 3000;\n\nhttp.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify({ status: 'online', host: 'EHAB VPS' }));\n}).listen(PORT, () => console.log('Server running on port ' + PORT));\n"
+  },
+  {
+    id: "paid-py-host", badge: "مدفوع · €1.50", free: false, price: 1.5,
+    title: "استضافة بايثون وبوتات (Python)",
+    desc: "تشغيل سكريبتات وبوتات بايثون مع تثبيت تلقائي للمكتبات وحفظ السجلات.",
+    btn: "طلب الخدمة المدفوعة", runtime: "python", mainFile: "main.py",
+    code: "# استضافة بايثون مُدارة - EHAB VPS\nprint('Python Managed Hosting Active ✅')\n"
+  },
+  {
+    id: "paid-files-host", badge: "مدفوع · €2.00", free: false, price: 2.0,
+    title: "استضافة HTML / JavaScript / Node",
+    desc: "استضافة ملفات .js و .html وتطبيقات الويب مع إدارة الملفات والوصول الفوري.",
+    btn: "طلب الخدمة المدفوعة", runtime: "nodejs", mainFile: "index.html",
+    code: "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head><meta charset=\"UTF-8\"><title>موقعي على EHAB VPS</title></head>\n<body><h1>مرحباً بك في استضافة EHAB VPS 🚀</h1></body>\n</html>\n"
+  },
+  {
+    id: "paid-web-logs", badge: "مدفوع · €2.50", free: false, price: 2.5,
+    title: "استضافة PHP ومواقع ويب متكاملة",
+    desc: "تشغيل مشاريع PHP ومواقع ويب مع إدارة الملفات والسجلات والمراقبة المستمرة.",
+    btn: "طلب الخدمة المدفوعة", runtime: "php", mainFile: "index.php",
+    code: "<?php\necho '<h1>EHAB VPS Web Hosting</h1>';\n"
+  },
+  {
+    id: "paid-custom-route", badge: "مدفوع · €3.00", free: false, price: 3.0,
+    title: "طلب موقع إلكتروني وربط مسار مخصص",
+    desc: "تجهيز مسار موقع إلكتروني وملفاته وضبط الإعدادات الخاصة به على /web/<order_id>.",
+    btn: "طلب الخدمة المدفوعة", runtime: "nodejs", mainFile: "app.js", customRoute: true,
+    code: "// مسار مخصص على EHAB VPS\nconsole.log('Custom Domain & Route Configured!');\n"
+  }
+];
+
+function createDefaultPlatform() {
+  const now = new Date().toISOString();
+  return {
+    currentUser: null,
+    activeSection: "home",
+    selectedServerId: "srv-core-01",
+    lastAutoBuiltServerId: "srv-core-01",
+    selectedCreateRuntime: "python",
+    dayMode: false,
+    poll: {
+      question: "Do you guys think Santa Claus is real? (serious question)",
+      endsAt: "ينتهي في الأحد، 27 ديسمبر",
+      selectedOption: null,
+      hasVoted: false,
+      votes: { Yes: 412, No: 689 }
+    },
+    users: {
+      admin: {
+        username: "admin", email: "admin@ehabvps.io", passwordHash: "admin123",
+        role: "admin", plan: "pro", banned: false, balance: 25.00,
+        extraSlots: 0, extraBackups: 5, claimsCount: 0, proExpires: "2027-01-01",
+        createdAt: now, aiProviders: { OpenAI: true, Gemini: true, Claude: false, DeepSeek: true },
+        githubConnected: true
+      }
+    },
+    servers: [
+      {
+        id: "srv-core-01", folder: "ehab_core_01", name: "ehab-main-bot", owner: "admin",
+        runtime: "python", desc: "خادم تشغيل البوتات والخدمات الأساسي", status: "running",
+        bootSeconds: 5, mainFile: "main.py", node: "eu-frankfurt-01.ehabvps.net",
+        sshUser: "root", ramUsed: 128, ramLimit: 1024, diskUsed: 240, diskLimit: 1024000,
+        cpuUsed: "4.2%", cpuLimit: "35%",
+        netIn: "12.4 MB", netOut: "28.1 MB", domain: "core.ehabvps.app",
+        generatedUrl: buildGeneratedUrl("ehab_core_01"),
+        files: {
+          "main.py": "# الخادم الأساسي لمنصة EHAB VPS\nimport time\n\ndef run():\n    print('[EHAB] Server initialized and active ✅')\n    while True:\n        time.sleep(60)\n\nif __name__ == '__main__':\n    run()\n",
+          "requirements.txt": "requests>=2.31.0\npython-dotenv>=1.0.1\n",
+          ".env": "APP_ENV=production\n"
+        },
+        logs: [
+          "[SYSTEM] Container ehab_core_01 initialized.",
+          "[OK] Python 3.11 environment ready.",
+          "[EHAB] Server active and listening ✅"
+        ],
+        backups: []
+      }
+    ],
+    invoices: [
+      { id: "INV-2026-091", date: "2026-11-01", item: "خطة مجانية (Free Tier - EU-FRANKFURT-01)", amount: "€0.00", status: "مدفوعة" }
+    ],
+    tickets: []
+  };
+}
+
+let platform = createDefaultPlatform();
+try {
+  const savedP = JSON.parse(localStorage.getItem(PLATFORM_KEY) || "null");
+  if (savedP && savedP.users && savedP.users.admin) {
+    platform = { ...createDefaultPlatform(), ...savedP };
+    if (!platform.users.admin.passwordHash) platform.users.admin.passwordHash = "admin123";
+  }
+} catch (e) {}
+
+function savePlatform(silent = false) {
+  try {
+    const safeCopy = JSON.parse(JSON.stringify(platform));
+    localStorage.setItem(PLATFORM_KEY, JSON.stringify(safeCopy));
+    if (!silent) {
+      const payload = { type: "db_updated", at: Date.now(), source: "web" };
+      localStorage.setItem(BOT_BRIDGE_KEY, JSON.stringify(payload));
+      if (syncChannel) syncChannel.postMessage(payload);
+    }
+  } catch (e) {}
+}
+
+function getCurrentUserObj() {
+  if (!platform.currentUser) return null;
+  return platform.users[platform.currentUser] || null;
+}
+function getUserLimit(user) {
+  if (!user) return 5;
+  const base = user.role === "admin" || user.plan === "pro" ? 16 : 5;
+  return base + (user.extraSlots || 0);
+}
+function getUserServers(username) {
+  return platform.servers.filter(s => s.owner === username);
+}
+function getActiveServer() {
+  const u = getCurrentUserObj();
+  if (!u) return null;
+  const list = u.role === "admin" ? platform.servers : getUserServers(u.username);
+  let srv = list.find(s => s.id === platform.selectedServerId);
+  if (!srv && list.length) {
+    srv = list[0];
+    platform.selectedServerId = srv.id;
+  }
+  return srv || null;
+}
+
+/* ==================== السمة الفاتحة / الداكنة ==================== */
+function applyDayNightTheme() {
+  document.body.classList.toggle("light-mode", !!platform.dayMode);
+  const btn = $("#themeToggleBtn");
+  if (btn) btn.textContent = platform.dayMode ? "🌙" : "☀️";
+}
+function toggleDayNightTheme() {
+  platform.dayMode = !platform.dayMode;
+  savePlatform();
+  applyDayNightTheme();
+  toast(platform.dayMode ? "تم تفعيل السمة الفاتحة ☀️" : "تم تفعيل السمة الداكنة 🌙", "ok");
+}
+$("#themeToggleBtn").onclick = toggleDayNightTheme;
+
+/* ==================== الشاشات والتوجيه ==================== */
+function showScreen(screenId) {
+  $$(".page-screen").forEach(el => el.classList.remove("active"));
+  const target = $(screenId);
+  if (target) target.classList.add("active");
+}
+
+function updatePortalHeaderState() {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const isAdmin = u.role === "admin";
+  $("#topAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+  $("#drawerAdminItem").style.display = isAdmin ? "flex" : "none";
+  $("#topBalancePill").textContent = `💰 €${Number(u.balance || 0).toFixed(2)}`;
+  $("#drawerUserBadge").textContent = u.username;
+  const myCount = isAdmin ? platform.servers.length : getUserServers(u.username).length;
+  $("#drawerSrvCount").textContent = String(myCount);
+  const activeSrv = getActiveServer();
+  $("#pyHostTxt").textContent = activeSrv
+    ? `${activeSrv.node} · ${activeSrv.generatedUrl || buildGeneratedUrl(activeSrv.folder)}`
+    : "Python Host: active";
+}
+
+function navigatePortal(section = "home") {
+  const u = getCurrentUserObj();
+  if (!u) {
+    showScreen("#viewLogin");
+    return;
+  }
+  if (section === "admin" && u.role !== "admin") {
+    toast("صلاحيات الأدمن مقتصرة على المشرفين", "err");
+    section = "home";
+  }
+  platform.activeSection = section;
+  savePlatform(true);
+  showScreen("#viewPortal");
+  updatePortalHeaderState();
+
+  $$(".rail-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === section));
+  $$(".nav-item[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === section));
+
+  renderPortalSection(section);
+  const mainEl = $("#portalMain");
+  if (mainEl) mainEl.scrollTop = 0;
+}
+
+/* ==================== المصادقة (تسجيل الدخول / إنشاء حساب / خروج) ==================== */
+$("#goRegisterBtn").onclick = () => {
+  $("#loginErr").classList.remove("show");
+  $("#loginOk").classList.remove("show");
+  showScreen("#viewRegister");
+};
+$("#goLoginBtn").onclick = () => {
+  $("#regErr").classList.remove("show");
+  $("#regOk").classList.remove("show");
+  showScreen("#viewLogin");
+};
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const errEl = $("#loginErr");
+  const okEl = $("#loginOk");
+  errEl.classList.remove("show");
+  okEl.classList.remove("show");
+
+  const username = ($("#loginUser").value || "").trim();
+  const password = $("#loginPass").value || "";
+  if (!username || !password) {
+    errEl.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور.";
+    errEl.classList.add("show");
+    return;
+  }
+
+  let matchedUser = Object.values(platform.users).find(
+    u => u.username.toLowerCase() === username.toLowerCase() && u.passwordHash === password
+  );
+
+  if (location.protocol.startsWith("http")) {
+    try {
+      const apiRes = await apiRequest("/api/login", "POST", { username, password });
+      if (apiRes && apiRes.token) setAuthToken(apiRes.token);
+      const canonName = apiRes.username || username;
+      if (!platform.users[canonName]) {
+        platform.users[canonName] = {
+          username: canonName,
+          email: `${canonName}@ehabvps.io`,
+          passwordHash: password,
+          role: apiRes.is_admin ? "admin" : "user",
+          plan: apiRes.is_admin ? "pro" : "free",
+          banned: false,
+          balance: apiRes.is_admin ? 25.00 : 2.00,
+          extraSlots: 0,
+          extraBackups: 1,
+          claimsCount: 0,
+          proExpires: null,
+          createdAt: new Date().toISOString(),
+          aiProviders: { OpenAI: false, Gemini: true, Claude: false, DeepSeek: false },
+          githubConnected: false
+        };
+      } else if (typeof apiRes.is_admin === "boolean") {
+        platform.users[canonName].role = apiRes.is_admin ? "admin" : "user";
+      }
+      matchedUser = platform.users[canonName];
+    } catch (apiErr) {
+      if (!matchedUser) {
+        errEl.textContent = apiErr.message || "اسم المستخدم أو كلمة المرور غير صحيحة.";
+        errEl.classList.add("show");
+        haptic("error");
+        return;
+      }
+    }
+  }
+
+  if (!matchedUser) {
+    errEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+    errEl.classList.add("show");
+    haptic("error");
+    return;
+  }
+  if (matchedUser.banned) {
+    errEl.textContent = "هذا الحساب محظور من الإدارة. تواصل مع الدعم @Y_20_20";
+    errEl.classList.add("show");
+    haptic("error");
+    return;
+  }
+  platform.currentUser = matchedUser.username;
+  savePlatform();
+  okEl.textContent = `مرحباً ${matchedUser.username}! جاري فتح لوحة التحكم...`;
+  okEl.classList.add("show");
+  haptic("success");
+  setTimeout(() => navigatePortal(matchedUser.role === "admin" ? "admin" : "home"), 260);
+};
+
+$("#registerForm").onsubmit = async e => {
+  e.preventDefault();
+  const errEl = $("#regErr");
+  const okEl = $("#regOk");
+  errEl.classList.remove("show");
+  okEl.classList.remove("show");
+
+  const username = ($("#regUser").value || "").trim();
+  const email = ($("#regEmail").value || "").trim();
+  const pass = $("#regPass").value || "";
+  const pass2 = $("#regPass2").value || "";
+
+  if (!/^[A-Za-z0-9_.]{3,24}$/.test(username)) {
+    errEl.textContent = "اسم المستخدم يجب أن يكون بين 3 و 24 حرفاً (أحرف إنجليزية / أرقام / _ / .).";
+    errEl.classList.add("show");
+    return;
+  }
+  if (!email.includes("@") || !email.includes(".")) {
+    errEl.textContent = "يرجى إدخال بريد إلكتروني صحيح.";
+    errEl.classList.add("show");
+    return;
+  }
+  if (pass.length < 6) {
+    errEl.textContent = "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+    errEl.classList.add("show");
+    return;
+  }
+  if (pass !== pass2) {
+    errEl.textContent = "كلمتا المرور غير متطابقتين.";
+    errEl.classList.add("show");
+    return;
+  }
+  if (Object.keys(platform.users).some(k => k.toLowerCase() === username.toLowerCase())) {
+    errEl.textContent = "اسم المستخدم مسجل مسبقاً، اختر اسماً آخر.";
+    errEl.classList.add("show");
+    return;
+  }
+
+  if (location.protocol.startsWith("http")) {
+    try {
+      await apiRequest("/api/register", "POST", { username: username.toLowerCase(), email, password: pass });
+    } catch (apiErr) {
+      errEl.textContent = apiErr.message || "تعذر إنشاء الحساب على السيرفر.";
+      errEl.classList.add("show");
+      return;
+    }
+  }
+
+  platform.users[username] = {
+    username,
+    email,
+    passwordHash: pass,
+    role: "user",
+    plan: "free",
+    banned: false,
+    balance: 2.00,
+    extraSlots: 0,
+    extraBackups: 1,
+    claimsCount: 0,
+    proExpires: null,
+    createdAt: new Date().toISOString(),
+    aiProviders: { OpenAI: false, Gemini: true, Claude: false, DeepSeek: false },
+    githubConnected: false
+  };
+  savePlatform();
+  okEl.textContent = "تم إنشاء الحساب بنجاح ✅ جاري التحويل لصفحة تسجيل الدخول...";
+  okEl.classList.add("show");
+  haptic("success");
+  setTimeout(() => {
+    $("#loginUser").value = username;
+    $("#loginPass").value = pass;
+    showScreen("#viewLogin");
+  }, 550);
+};
+
+async function logoutUser() {
+  if (location.protocol.startsWith("http")) {
+    try { await apiRequest("/api/logout", "POST", {}); } catch (_) {}
+  }
+  setAuthToken("");
+  platform.currentUser = null;
+  savePlatform(true);
+  closeAllDrawers();
+  showScreen("#viewLogin");
+  toast("تم تسجيل الخروج بنجاح");
+}
+
+/* ==================== جسر المزامنة التلقائي بين البوت والموقع ==================== */
+window.EHAB_BOT_BRIDGE = {
+  selectOrCreateServerFromBot: function(payload = {}) {
+    const u = getCurrentUserObj();
+    const owner = (payload.owner || (u && u.username) || "admin").trim();
+    const rawName = (payload.name || payload.server_name || payload.folder || "").trim();
+    if (!rawName) return { success: false, message: "اسم السيرفر مطلوب" };
+    const kind = (payload.kind || payload.server_type || "python").toLowerCase();
+    const isJs = kind.includes("js") || kind.includes("node");
+    const runtime = isJs ? "nodejs" : "python";
+    const mainFile = (payload.startup_file || "").trim() || (isJs ? "index.js" : "main.py");
+    const folder = (payload.folder || rawName).toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || ("srv_" + Date.now());
+
+    let srv = platform.servers.find(s => s.folder === folder || s.name.toLowerCase() === rawName.toLowerCase());
+    if (!srv) {
+      const id = "srv-" + Date.now();
+      const code = payload.code || (isJs
+        ? `console.log("Bot synced JS server: ${rawName}");\n`
+        : `print("Bot synced Python server: ${rawName}")\n`);
+      srv = {
+        id, folder, name: rawName, owner, runtime,
+        desc: "مزامنة تلقائية من بوت الاستضافة", status: payload.auto_start !== false ? "running" : "stopped",
+        bootSeconds: 5, mainFile, node: "eu-frankfurt-01.ehabvps.net",
+        sshUser: folder, ramUsed: 64, ramLimit: 1024, diskUsed: 80, diskLimit: 1024000,
+        cpuUsed: "2.1%", cpuLimit: "35%", netIn: "0.4 MB", netOut: "0.9 MB",
+        domain: `${folder}.ehabvps.app`, generatedUrl: buildGeneratedUrl(folder),
+        files: { [mainFile]: code },
+        logs: [`[BOT SYNC] Created & selected "${rawName}" (${buildGeneratedUrl(folder)})`],
+        backups: []
+      };
+      platform.servers.push(srv);
+    } else {
+      srv.mainFile = mainFile;
+      if (payload.auto_start !== false && srv.status !== "banned") srv.status = "running";
+      if (payload.file_name && typeof payload.file_content === "string") {
+        srv.files[payload.file_name] = payload.file_content;
+      }
+      if (payload.log_line) srv.logs.push(`[BOT] ${payload.log_line}`);
+    }
+
+    platform.selectedServerId = srv.id;
+    platform.lastAutoBuiltServerId = srv.id;
+    savePlatform();
+    if (getCurrentUserObj()) navigatePortal("console");
+    return { success: true, server: srv };
+  }
+};
+
+window.addEventListener("storage", e => {
+  if (e.key === PLATFORM_KEY || e.key === BOT_BRIDGE_KEY) {
+    try {
+      const fresh = JSON.parse(localStorage.getItem(PLATFORM_KEY) || "null");
+      if (fresh && fresh.users) {
+        const curUser = platform.currentUser;
+        const curSec = platform.activeSection;
+        platform = { ...platform, ...fresh, currentUser: curUser || fresh.currentUser, activeSection: curSec };
+        if (getCurrentUserObj() && $("#viewPortal").classList.contains("active")) {
+          navigatePortal(platform.activeSection);
+        }
+      }
+    } catch (_) {}
+  }
+});
+
+/* ==================== العد التنازلي والبث الحي للسجلات ==================== */
+const activeBootCountdowns = {};
+const activeLogStreams = {};
+
+function appendLiveLogLine(srvId, line) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  if (!Array.isArray(srv.logs)) srv.logs = [];
+  srv.logs.push(line);
+  if (srv.logs.length > 600) srv.logs = srv.logs.slice(-600);
+  savePlatform(true);
+
+  const box = $("#srvConsoleBox");
+  if (box && platform.activeSection === "console" && platform.selectedServerId === srvId) {
+    const div = document.createElement("div");
+    const cls = line.includes("[ERR]") || line.toLowerCase().includes("error") || line.toLowerCase().includes("traceback")
+      ? "console-line-err"
+      : line.startsWith("$")
+        ? "console-line-cmd"
+        : (line.includes("[SYSTEM]") || line.includes("[PIP]") || line.includes("[BOT]") || line.includes("[OK]") || line.includes("[EXEC]") || line.includes("[ONLINE]") || line.includes("[HOST]") || line.includes("[UPLOAD]"))
+          ? "console-line-sys"
+          : "";
+    if (cls) div.className = cls;
+    div.textContent = line;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+function attachRealLogStream(srvId) {
+  if (activeLogStreams[srvId]) {
+    try { activeLogStreams[srvId].close(); } catch (_) {}
+    delete activeLogStreams[srvId];
+  }
+  if (typeof EventSource === "undefined" || !location.protocol.startsWith("http")) return false;
+  try {
+    const tokenParam = authToken ? `?token=${encodeURIComponent(authToken)}` : "";
+    const es = new EventSource(`/api/servers/${encodeURIComponent(srvId)}/logs/stream${tokenParam}`);
+    activeLogStreams[srvId] = es;
+    let clearedInit = false;
+
+    es.onmessage = ev => {
+      try {
+        const payload = JSON.parse(ev.data);
+        if (payload && payload.line) {
+          const box = $("#srvConsoleBox");
+          if (!clearedInit && box && box.textContent.trim() === "Initializing..." && payload.line !== "Initializing...") {
+            box.innerHTML = "";
+            clearedInit = true;
+          }
+          appendLiveLogLine(srvId, payload.line);
+        }
+        if (payload && payload.status) {
+          const srv = platform.servers.find(s => s.id === srvId);
+          if (srv && srv.status !== payload.status) {
+            srv.status = payload.status;
+            savePlatform(true);
+          }
+        }
+      } catch (_) {
+        if (ev.data) appendLiveLogLine(srvId, ev.data);
+      }
+    };
+    es.onerror = () => {
+      try { es.close(); } catch (_) {}
+      delete activeLogStreams[srvId];
+    };
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function startBotCountdown(srvId, seconds = 5) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  if (activeBootCountdowns[srvId]) {
+    clearInterval(activeBootCountdowns[srvId]);
+  }
+  srv.status = "booting";
+  let rem = Math.max(1, Number(seconds) || 5);
+  appendLiveLogLine(srvId, `[SYSTEM] Preparing container & booting ${srv.mainFile} (${rem}s)...`);
+
+  activeBootCountdowns[srvId] = setInterval(() => {
+    rem -= 1;
+    const badge = $("#bootCountdownNum");
+    if (badge && platform.selectedServerId === srvId) {
+      badge.textContent = `${Math.max(0, rem)}s`;
+    }
+    if (rem <= 0) {
+      clearInterval(activeBootCountdowns[srvId]);
+      delete activeBootCountdowns[srvId];
+      srv.status = "running";
+      srv.ramUsed = Math.max(64, srv.ramUsed || 64);
+      appendLiveLogLine(srvId, `[ONLINE] ${srv.name} is now running on ${srv.generatedUrl || buildGeneratedUrl(srv.folder)} ✅`);
+      savePlatform();
+      if (platform.activeSection === "console" && platform.selectedServerId === srvId) {
+        renderPortalSection("console");
+      }
+    }
+  }, 1000);
+}
+
+/* ==================== إنشاء / إدارة / حذف السيرفرات ==================== */
+function createServerRecord({ name, runtime, desc = "", mainFile = "", starterCode = "", autoStart = true }) {
+  const u = getCurrentUserObj();
+  if (!u) return null;
+  const mySrvs = getUserServers(u.username);
+  const limit = getUserLimit(u);
+  if (u.role !== "admin" && mySrvs.length >= limit) {
+    toast(`وصلت للحد الأقصى (${limit} خوادم). قم بترقية الخطة أو المطالبة بفتحة إضافية.`, "err");
+    return null;
+  }
+
+  const rtObj = RUNTIMES_CATALOG.find(r => r.id === runtime) || RUNTIMES_CATALOG[0];
+  const cleanName = (name || `${rtObj.id}-bot`).trim();
+  const folder = cleanName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || ("srv_" + Date.now());
+  const entry = (mainFile || rtObj.main).trim() || rtObj.main;
+  const genUrl = buildGeneratedUrl(folder);
+  const code = starterCode || rtObj.starter;
+  const id = "srv-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+
+  const srv = {
+    id, folder, name: cleanName, owner: u.username, runtime: rtObj.id,
+    desc: desc || `${rtObj.name} · ${rtObj.desc}`,
+    status: autoStart ? "booting" : "stopped",
+    bootSeconds: 5, mainFile: entry,
+    node: "eu-frankfurt-01.ehabvps.net",
+    sshUser: folder,
+    ramUsed: autoStart ? 64 : 0,
+    ramLimit: u.plan === "pro" ? 2048 : 1024,
+    diskUsed: 120,
+    diskLimit: 1024000,
+    cpuUsed: "3.1%",
+    cpuLimit: u.plan === "pro" ? "60%" : "35%",
+    netIn: "0.8 MB",
+    netOut: "1.6 MB",
+    domain: `${folder}.ehabvps.app`,
+    generatedUrl: genUrl,
+    files: { [entry]: code },
+    logs: [
+      `[SYSTEM] Created server "${cleanName}" (${rtObj.name})`,
+      `[HOST] Endpoint URL: ${genUrl}`
+    ],
+    backups: []
+  };
+
+  platform.servers.push(srv);
+  platform.selectedServerId = id;
+  platform.lastAutoBuiltServerId = id;
+  savePlatform();
+  updatePortalHeaderState();
+
+  if (location.protocol.startsWith("http")) {
+    apiRequest("/api/servers", "POST", {
+      name: cleanName, runtime: rtObj.id, mainFile: entry, code, desc: srv.desc, autoStart: !!autoStart
+    }).then(res => {
+      if (res && res.server && res.server.id) {
+        const oldId = srv.id;
+        srv.id = res.server.id;
+        if (res.server.folder) srv.folder = res.server.folder;
+        srv.generatedUrl = buildGeneratedUrl(srv.folder);
+        if (platform.selectedServerId === oldId) platform.selectedServerId = srv.id;
+        savePlatform(true);
+        if (autoStart) attachRealLogStream(srv.id);
+      }
+    }).catch(() => {});
+  }
+
+  if (autoStart) {
+    startBotCountdown(id, 5);
+  }
+  return srv;
+}
+
+async function serverControl(srvId, action, extraPayload = {}) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  if (srv.status === "banned" && action !== "unban") {
+    toast("هذا الخادم محظور من الإدارة ❌", "err");
+    return;
+  }
+  if (action === "start") {
+    if (location.protocol.startsWith("http")) {
+      try {
+        await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/control`, "POST", { action: "start", ...extraPayload });
+      } catch (_) {}
+    }
+    startBotCountdown(srvId, srv.bootSeconds || 5);
+    if (location.protocol.startsWith("http")) attachRealLogStream(srvId);
+    toast(`جاري تشغيل ${srv.name}...`, "ok");
+  } else if (action === "restart") {
+    if (location.protocol.startsWith("http")) {
+      try {
+        await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/control`, "POST", { action: "restart", ...extraPayload });
+      } catch (_) {}
+    }
+    startBotCountdown(srvId, 4);
+    if (location.protocol.startsWith("http")) attachRealLogStream(srvId);
+    toast(`جاري إعادة تشغيل ${srv.name}...`, "warn");
+  } else if (action === "stop") {
+    if (activeBootCountdowns[srvId]) {
+      clearInterval(activeBootCountdowns[srvId]);
+      delete activeBootCountdowns[srvId];
+    }
+    if (location.protocol.startsWith("http")) {
+      try {
+        await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/control`, "POST", { action: "stop", ...extraPayload });
+      } catch (_) {}
+    }
+    srv.status = "stopped";
+    srv.ramUsed = 0;
+    appendLiveLogLine(srvId, `[SYSTEM] ${srv.name} stopped.`);
+    savePlatform();
+    toast(`تم إيقاف ${srv.name}`, "warn");
+  } else if (action === "ban") {
+    if (activeBootCountdowns[srvId]) {
+      clearInterval(activeBootCountdowns[srvId]);
+      delete activeBootCountdowns[srvId];
+    }
+    srv.status = "banned";
+    srv.ramUsed = 0;
+    appendLiveLogLine(srvId, `[ADMIN] Server banned by administrator.`);
+    savePlatform();
+    toast(`تم حظر الخادم ${srv.name}`, "err");
+  } else if (action === "unban") {
+    srv.status = "stopped";
+    appendLiveLogLine(srvId, `[ADMIN] Server unbanned.`);
+    savePlatform();
+    toast(`تم فك الحظر عن ${srv.name}`, "ok");
+  }
+
+  if (platform.activeSection === "console") renderPortalSection("console");
+  else if (platform.activeSection === "servers") renderPortalSection("servers");
+  else if (platform.activeSection === "admin") renderPortalSection("admin");
+  else if (platform.activeSection === "dashboard") renderPortalSection("dashboard");
+}
+
+async function deleteServerById(srvId, skipConfirm = false) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  if (!skipConfirm) {
+    const ok = await askConfirm({
+      title: "🗑️ حذف السيرفر نهائياً",
+      message: `هل أنت متأكد من حذف السيرفر <b>${escapeHtml(srv.name)}</b>؟ لا يمكن التراجع عن هذا الإجراء.`,
+      okText: "حذف نهائي",
+      danger: true
+    });
+    if (!ok) return;
+  }
+
+  if (activeBootCountdowns[srvId]) {
+    clearInterval(activeBootCountdowns[srvId]);
+    delete activeBootCountdowns[srvId];
+  }
+  if (activeLogStreams[srvId]) {
+    try { activeLogStreams[srvId].close(); } catch (_) {}
+    delete activeLogStreams[srvId];
+  }
+  if (location.protocol.startsWith("http")) {
+    try { await apiRequest(`/api/servers/${encodeURIComponent(srvId)}`, "DELETE"); } catch (_) {}
+  }
+
+  platform.servers = platform.servers.filter(s => s.id !== srvId);
+  if (platform.selectedServerId === srvId) {
+    platform.selectedServerId = platform.servers[0] ? platform.servers[0].id : null;
+  }
+  savePlatform();
+  updatePortalHeaderState();
+  toast(`تم حذف السيرفر ${srv.name} ✅`, "ok");
+
+  if (["servers", "console", "dashboard", "admin"].includes(platform.activeSection)) {
+    renderPortalSection(platform.activeSection);
+  }
+}
+
+async function openDeleteServerByNameModal() {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const list = u.role === "admin" ? platform.servers : getUserServers(u.username);
+  if (!list.length) {
+    toast("لا توجد خوادم لحذفها", "warn");
+    return;
+  }
+  const optionsHtml = list.map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.runtime)})</option>`).join("");
+  openModal({
+    title: "🗑️ حذف سيرفر بالاسم",
+    html: `
+      <div class="row" style="display:block">
+        <label class="label">اختر السيرفر المراد حذفه</label>
+        <select class="select" id="delSrvSelect">${optionsHtml}</select>
+      </div>
+      <div class="row" style="display:block">
+        <label class="label">أو اكتب اسم السيرفر للتأكيد</label>
+        <input class="input" id="delSrvNameInput" placeholder="اكتب اسم السيرفر هنا...">
+      </div>
+    `,
+    actions: [
+      { text: "إلغاء" },
+      {
+        text: "حذف الآن",
+        cls: "danger",
+        onClick: async close => {
+          const selId = $("#delSrvSelect").value;
+          const typed = ($("#delSrvNameInput").value || "").trim().toLowerCase();
+          let target = list.find(s => s.id === selId);
+          if (typed) {
+            const byName = list.find(s => s.name.toLowerCase() === typed || s.folder.toLowerCase() === typed);
+            if (byName) target = byName;
+          }
+          close();
+          if (target) await deleteServerById(target.id, true);
+          else toast("لم يتم العثور على السيرفر المطلوب", "err");
+        }
+      }
+    ]
+  });
+}
+
+function openQuickNewServerModal(defaultRuntime = "python") {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const rtOptions = RUNTIMES_CATALOG.map(r =>
+    `<option value="${r.id}" ${r.id === defaultRuntime ? "selected" : ""}>${r.icon} ${r.name} (${r.desc})</option>`
+  ).join("");
+
+  openModal({
+    title: "➕ إنشاء سيرفر جديد وتشغيله",
+    html: `
+      <div class="row" style="display:block">
+        <label class="label">اسم السيرفر / البوت</label>
+        <input class="input" id="qSrvName" placeholder="مثال: my-telegram-bot">
+      </div>
+      <div class="row" style="display:block">
+        <label class="label">بيئة التشغيل (Runtime)</label>
+        <select class="select" id="qSrvRuntime">${rtOptions}</select>
+      </div>
+      <div class="row" style="display:block">
+        <label class="label">ملف التشغيل الرئيسي (اختياري)</label>
+        <input class="input mono" id="qSrvMain" placeholder="main.py أو index.js">
+      </div>
+      <div class="row" style="display:block">
+        <label class="label">كود البداية (اختياري)</label>
+        <textarea class="textarea mono" id="qSrvCode" rows="4" placeholder="اتركه فارغاً لاستخدام القالب الجاهز..."></textarea>
+      </div>
+    `,
+    actions: [
+      { text: "إلغاء" },
+      {
+        text: "إنشاء وتشغيل فوراً",
+        cls: "ok",
+        onClick: close => {
+          const nm = ($("#qSrvName").value || "").trim();
+          const rt = $("#qSrvRuntime").value;
+          const mf = ($("#qSrvMain").value || "").trim();
+          const cd = $("#qSrvCode").value;
+          if (!nm) {
+            toast("يرجى إدخال اسم السيرفر", "err");
+            return;
+          }
+          close();
+          const srv = createServerRecord({ name: nm, runtime: rt, mainFile: mf, starterCode: cd, autoStart: true });
+          if (srv) {
+            toast(`تم إنشاء وتشغيل السيرفر ${srv.name} ✅`, "ok");
+            navigatePortal("console");
+          }
+        }
+      }
+    ]
+  });
+}
+
+function selectAndOpenConsole(srvId) {
+  platform.selectedServerId = srvId;
+  savePlatform();
+  navigatePortal("console");
+}
+
+function selectAndOpenEditor(srvId, fileName = null) {
+  platform.selectedServerId = srvId;
+  savePlatform();
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (srv) {
+    const fMap = srv.files || {};
+    const targetFile = fileName || srv.mainFile || Object.keys(fMap)[0] || "main.py";
+    if (!fMap[targetFile]) fMap[targetFile] = "";
+    srv.files = fMap;
+    savePlatform();
+  }
+  openCodeEditorScreen(fileName);
+}
+
+/* ==================== استطلاعات الرأي وروابط المزايا ==================== */
+function voteCommunityPoll(choice) {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  if (!platform.poll) {
+    platform.poll = {
+      question: "Do you guys think Santa Claus is real? (serious question)",
+      endsAt: "ينتهي في الأحد، 27 ديسمبر",
+      selectedOption: null,
+      hasVoted: false,
+      votes: { Yes: 412, No: 689 }
+    };
+  }
+  if (!platform.poll.hasVoted) {
+    platform.poll.votes[choice] = (platform.poll.votes[choice] || 0) + 1;
+    platform.poll.hasVoted = true;
+  } else if (platform.poll.selectedOption && platform.poll.selectedOption !== choice) {
+    platform.poll.votes[platform.poll.selectedOption] = Math.max(0, (platform.poll.votes[platform.poll.selectedOption] || 1) - 1);
+    platform.poll.votes[choice] = (platform.poll.votes[choice] || 0) + 1;
+  }
+  platform.poll.selectedOption = choice;
+  savePlatform();
+  toast(`تم تسجيل صوتك: ${choice} ✅`, "ok");
+  renderPortalSection("home");
+}
+
+function handleFeatureAction(actionKey) {
+  switch (actionKey) {
+    case "open-console":
+      navigatePortal("console");
+      break;
+    case "open-editor":
+      openCodeEditorScreen();
+      break;
+    case "open-create":
+      navigatePortal("create-server");
+      break;
+    case "open-servers":
+      navigatePortal("servers");
+      break;
+    case "open-services":
+      navigatePortal("services");
+      break;
+    case "open-support":
+      navigatePortal("support");
+      break;
+    case "open-websites":
+      navigatePortal("websites");
+      break;
+    case "open-github":
+      navigatePortal("github");
+      break;
+    case "open-ai":
+      navigatePortal("ai");
+      break;
+    case "open-settings":
+      navigatePortal("settings");
+      break;
+    default:
+      navigatePortal("dashboard");
+  }
+}
+
+/* ==================== تفعيل الخدمات والرصيد والعد التنازلي ==================== */
+async function handleServiceActivation(svcId) {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const svc = SERVICES_CATALOG.find(s => s.id === svcId);
+  if (!svc) return;
+
+  let customRoute = "";
+  if (svc.customRoute) {
+    const inp = await askInput({
+      title: "🌐 مسار الموقع الإلكتروني المخصص",
+      label: "أدخل اسم المسار أو النطاق الفرعي (مثال: my-shop)",
+      placeholder: "my-shop",
+      okText: "متابعة"
+    });
+    if (inp === null) return;
+    customRoute = inp.trim().replace(/^\/+|\/+$/g, "") || "custom-site";
+  }
+
+  if (!svc.free && svc.price > 0) {
+    const ok = await askConfirm({
+      title: "💳 تأكيد طلب الخدمة المدفوعة",
+      message: `الخدمة: <b>${escapeHtml(svc.title)}</b><br>الرسوم: <b>€${svc.price.toFixed(2)}</b><br>رصيدك الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b><br><span style="color:var(--muted)">ملاحظة: لا يتم خصم الرصيد إلا بعد إتمام التسليم والتأكيد.</span>`,
+      okText: `تأكيد ودفع €${svc.price.toFixed(2)}`
+    });
+    if (!ok) return;
+
+    if ((u.balance || 0) < svc.price) {
+      toast("رصيدك غير كافٍ لإتمام هذه الخدمة. يمكنك شحن الرصيد من قسم الفوترة أو التواصل مع @Y_20_20.", "err");
+      return;
+    }
+  }
+
+  if (location.protocol.startsWith("http")) {
+    try {
+      const apiRes = await apiRequest("/api/services/activate", "POST", {
+        serviceId: svc.id,
+        title: svc.title,
+        free: !!svc.free,
+        price: Number(svc.price || 0),
+        runtime: svc.runtime || "python",
+        mainFile: svc.mainFile || "main.py",
+        code: svc.code || "",
+        customPath: customRoute
+      });
+      if (typeof apiRes.balance === "number") u.balance = apiRes.balance;
+    } catch (e) {
+      if (!svc.free) {
+        toast(e.message || "تعذر إتمام الدفع على الخادم", "err");
+        return;
+      }
+    }
+  }
+
+  if (!svc.free && svc.price > 0) {
+    u.balance = Number(((u.balance || 0) - svc.price).toFixed(2));
+    platform.invoices.unshift({
+      id: "INV-" + Math.floor(100000 + Math.random() * 900000),
+      date: new Date().toISOString().slice(0, 10),
+      item: svc.title + (customRoute ? ` (/web/${customRoute})` : ""),
+      amount: `€${svc.price.toFixed(2)}`,
+      status: "مدفوعة"
+    });
+  }
+
+  const created = createServerRecord({
+    name: `${svc.id}-${Math.floor(100 + Math.random() * 899)}`,
+    runtime: svc.runtime || "python",
+    desc: svc.title + (customRoute ? ` · /web/${customRoute}` : ""),
+    mainFile: svc.mainFile || "main.py",
+    starterCode: svc.code || "",
+    autoStart: true
+  });
+
+  if (created) {
+    savePlatform();
+    updatePortalHeaderState();
+    toast(`تم تفعيل "${svc.title}" وتشغيل السيرفر ✅`, "ok");
+    navigatePortal("console");
+  }
+}
+
+async function upgradeToProPlan() {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const cost = 2.99;
+  if (u.plan === "pro") {
+    toast("حسابك مفعل على خطة PRO بالفعل 👑", "ok");
+    return;
+  }
+  const ok = await askConfirm({
+    title: "👑 ترقية الحساب إلى PRO",
+    message: `تكلفة الترقية الشهرية: <b>€${cost.toFixed(2)}</b><br>تحصل على موارد مضاعفة، تشغيل مستمر 24/7، ونسخ احتياطية إضافية.`,
+    okText: "ترقية الآن"
+  });
+  if (!ok) return;
+
+  if ((u.balance || 0) < cost) {
+    toast("الرصيد غير كافٍ (€2.99 مطلوبة). أضف رصيداً من قسم الفوترة أولاً.", "err");
+    return;
+  }
+
+  if (location.protocol.startsWith("http")) {
+    try {
+      const apiRes = await apiRequest("/api/billing/upgrade", "POST", {});
+      if (typeof apiRes.balance === "number") u.balance = apiRes.balance;
+    } catch (_) {}
+  } else {
+    u.balance = Number(((u.balance || 0) - cost).toFixed(2));
+  }
+
+  u.plan = "pro";
+  u.proExpires = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  u.extraBackups = (u.extraBackups || 0) + 5;
+  platform.invoices.unshift({
+    id: "INV-PRO-" + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toISOString().slice(0, 10),
+    item: "اشتراك خطة PRO الشهرية",
+    amount: `€${cost.toFixed(2)}`,
+    status: "مدفوعة"
+  });
+  savePlatform();
+  updatePortalHeaderState();
+  toast("مبروك! تم تفعيل خطة PRO بنجاح 👑", "ok");
+  renderPortalSection("billing");
+}
+
+function addTopupBalance(amountEur) {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const amt = Number(amountEur || 0);
+  if (amt <= 0) return;
+  u.balance = Number(((u.balance || 0) + amt).toFixed(2));
+  platform.invoices.unshift({
+    id: "INV-TOP-" + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toISOString().slice(0, 10),
+    item: `إضافة رصيد للمحفظة (+€${amt.toFixed(2)})`,
+    amount: `€${amt.toFixed(2)}`,
+    status: "مدفوعة"
+  });
+  savePlatform();
+  updatePortalHeaderState();
+  toast(`تمت إضافة €${amt.toFixed(2)} إلى رصيدك ✅`, "ok");
+  renderPortalSection("billing");
+}
+
+async function claimFreeSlot() {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  if ((u.claimsCount || 0) >= 2) {
+    toast("لقد استنفدت الحد الأقصى للمطالبات المجانية (2/2).", "warn");
+    return;
+  }
+  if (location.protocol.startsWith("http")) {
+    try { await apiRequest("/api/claims/slot", "POST", {}); } catch (_) {}
+  }
+  u.claimsCount = (u.claimsCount || 0) + 1;
+  u.extraSlots = (u.extraSlots || 0) + 1;
+  savePlatform();
+  updatePortalHeaderState();
+  toast("تمت إضافة فتحة خادم مجانية إضافية إلى حسابك 🎁", "ok");
+  renderPortalSection("free-claims");
+}
+
+/* ==================== عارض أقسام المنصة ==================== */
+function renderPortalSection(sec) {
+  const container = $("#portalContent");
+  const u = getCurrentUserObj();
+  if (!container || !u) return;
+
+  const isAdmin = u.role === "admin";
+  const visibleServers = isAdmin ? platform.servers : getUserServers(u.username);
+  const runningCount = visibleServers.filter(s => s.status === "running").length;
+  const activeSrv = getActiveServer();
+  const limit = getUserLimit(u);
+
+  if (sec === "home") {
+    const poll = platform.poll || {
+      question: "Do you guys think Santa Claus is real? (serious question)",
+      endsAt: "ينتهي في الأحد، 27 ديسمبر",
+      selectedOption: null, hasVoted: false, votes: { Yes: 412, No: 689 }
+    };
+    const yesVotes = poll.votes.Yes || 0;
+    const noVotes = poll.votes.No || 0;
+    const totalVotes = Math.max(1, yesVotes + noVotes);
+    const yesPct = Math.round((yesVotes / totalVotes) * 100);
+    const noPct = 100 - yesPct;
+
+    const servicesCardsHtml = SERVICES_CATALOG.map(svc => `
+      <div class="svc-card">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <span class="svc-badge ${svc.free ? "free" : "paid"}">${escapeHtml(svc.badge)}</span>
+            <span class="svc-price">${svc.free ? "مجاني" : "€" + Number(svc.price).toFixed(2)}</span>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;color:var(--royal-blue)">${escapeHtml(svc.title)}</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.6">${escapeHtml(svc.desc)}</p>
+        </div>
+        <button class="btn ${svc.free ? "btn-primary" : ""}" style="width:100%;justify-content:center" onclick="handleServiceActivation('${escapeAttr(svc.id)}')">
+          ${escapeHtml(svc.btn)}
+        </button>
+      </div>
+    `).join("");
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>🌐 منصة EHAB VPS المتكاملة لاستضافة الخوادم والخدمات</h2>
+          <p>إدارة الخوادم، البوتات، المحرر، القواعد، والخدمات السحابية في مكان واحد · المساحة المخصصة: <b>1000 GB</b>.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm acc" onclick="openQuickNewServerModal()">➕ إنشاء سيرفر سريع</button>
+          <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ فتح محرر الأكواد</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card"><div><div class="sc-lbl">الخوادم النشطة</div><div class="sc-val">${runningCount} / ${visibleServers.length}</div></div><div class="sc-ico">🚀</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">رصيد المحفظة</div><div class="sc-val">€${Number(u.balance || 0).toFixed(2)}</div></div><div class="sc-ico">💰</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الحد المسموح</div><div class="sc-val">${visibleServers.length} / ${limit}</div></div><div class="sc-ico">🖥️</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">نوع الخطة</div><div class="sc-val">${u.plan === "pro" ? "PRO 👑" : "FREE"}</div></div><div class="sc-ico">⚡</div></div>
+      </div>
+
+      <div class="wb-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <span class="tag-pill tag-paid">📊 استطلاع المجتمع النشط</span>
+          <span style="font-size:12px;color:var(--muted)">${escapeHtml(poll.endsAt)}</span>
+        </div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:12px">${escapeHtml(poll.question)}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn-sm ${poll.selectedOption === "Yes" ? "ok" : "acc"}" onclick="voteCommunityPoll('Yes')">👍 Yes (${yesPct}%)</button>
+          <button class="btn-sm ${poll.selectedOption === "No" ? "ok" : ""}" onclick="voteCommunityPoll('No')">👎 No (${noPct}%)</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">إجمالي الأصوات: <b>${yesVotes + noVotes}</b> · اختيارك الحالي: <b>${poll.selectedOption ? escapeHtml(poll.selectedOption) : "لم تصوت بعد"}</b></div>
+      </div>
+
+      <section class="services-section">
+        <h2>🛒 الخدمات المتاحة (المجانية والمدفوعة)</h2>
+        <p class="sub">فعّل القوالب المجانية فوراً أو اطلب الخدمات المدفوعة مع ضمان عدم خصم الرصيد إلا عند التأكيد.</p>
+        <div class="services-grid">${servicesCardsHtml}</div>
+      </section>
+
+      <section class="guide-section">
+        <h2>📘 دليل استخدام منصة EHAB VPS وربط المزايا</h2>
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h3>1. تشغيل الكونسول والملفات</h3>
+            <p class="sub">راقب مخرجات البوت الحية ونفّذ أوامر <span class="mono">pip</span> و <span class="mono">npm</span> مباشرة.</p>
+            <button class="feature-btn" onclick="handleFeatureAction('open-console')">📟 فتح الكونسول</button>
+            <button class="feature-btn" onclick="handleFeatureAction('open-editor')">✏️ محرر الأكواد</button>
+          </div>
+          <div class="guide-box">
+            <h3>2. إنشاء الخوادم والقواعد</h3>
+            <p class="sub">أنشئ خوادم Python و Node.js و PHP وغيرها مع تحديد ملف التشغيل الرئيسي.</p>
+            <button class="feature-btn" onclick="handleFeatureAction('open-create')">➕ إنشاء خادم</button>
+            <button class="feature-btn" onclick="handleFeatureAction('open-servers')">🖥️ قائمة خوادمك</button>
+          </div>
+          <div class="guide-box">
+            <h3>3. المواقع و GitHub والذكاء الاصطناعي</h3>
+            <p class="sub">أدِر مسارات مواقع الويب، اربط مستودعات GitHub، وفعّل مزودي الذكاء الاصطناعي.</p>
+            <button class="feature-btn" onclick="handleFeatureAction('open-websites')">🌐 مواقع الويب</button>
+            <button class="feature-btn" onclick="handleFeatureAction('open-github')">🐙 GitHub</button>
+            <button class="feature-btn" onclick="handleFeatureAction('open-ai')">🤖 الذكاء الاصطناعي</button>
+          </div>
+          <div class="guide-box">
+            <h3>4. الدعم الفني والإعدادات</h3>
+            <p class="sub">افتح تذكرة دعم فني أو عدّل إعدادات الحساب والسمة في أي وقت.</p>
+            <button class="feature-btn" onclick="handleFeatureAction('open-support')">🛟 الدعم الفني</button>
+            <button class="feature-btn" onclick="handleFeatureAction('open-settings')">⚙️ الإعدادات</button>
+          </div>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  if (sec === "dashboard") {
+    const rowsHtml = visibleServers.length ? visibleServers.map(s => {
+      const stBadge = s.status === "running"
+        ? `<span class="tag-pill tag-run"><span class="dot"></span>Running</span>`
+        : s.status === "booting"
+          ? `<span class="tag-pill tag-boot"><span class="dot"></span>Booting</span>`
+          : s.status === "banned"
+            ? `<span class="tag-pill tag-ban"><span class="dot"></span>Banned</span>`
+            : `<span class="tag-pill tag-stop"><span class="dot"></span>Stopped</span>`;
+      const url = s.generatedUrl || buildGeneratedUrl(s.folder);
+      return `
+        <tr>
+          <td><span class="name-link" onclick="selectAndOpenConsole('${escapeAttr(s.id)}')">${escapeHtml(s.name)}</span></td>
+          <td class="mono">${escapeHtml(s.runtime)}</td>
+          <td>${stBadge}</td>
+          <td class="mono" style="font-size:11px"><a href="${escapeAttr(url)}" target="_blank" style="color:var(--royal-blue)">${escapeHtml(url)}</a></td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button class="btn-sm ok" onclick="serverControl('${escapeAttr(s.id)}','start')">▶ تشغيل</button>
+              <button class="btn-sm warn" onclick="serverControl('${escapeAttr(s.id)}','stop')">⏹ إيقاف</button>
+              <button class="btn-sm" onclick="selectAndOpenEditor('${escapeAttr(s.id)}')">✏️ تحرير</button>
+              <button class="btn-sm danger" onclick="deleteServerById('${escapeAttr(s.id)}')">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">لا توجد خوادم بعد.</td></tr>`;
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>📊 لوحة التحكم الرئيسية</h2>
+          <p>مرحباً <b>${escapeHtml(u.username)}</b> · الخطة الحالية: <b>${u.plan.toUpperCase()}</b> · الرصيد: <b>€${Number(u.balance || 0).toFixed(2)}</b></p>
+        </div>
+        <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء خادم جديد</button>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card"><div><div class="sc-lbl">إجمالي الخوادم</div><div class="sc-val">${visibleServers.length} / ${limit}</div></div><div class="sc-ico">🖥️</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الخوادم قيد التشغيل</div><div class="sc-val">${runningCount}</div></div><div class="sc-ico">🟢</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">السعة التخزينية</div><div class="sc-val">1000 GB</div></div><div class="sc-ico">💾</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الرصيد المتاح</div><div class="sc-val">€${Number(u.balance || 0).toFixed(2)}</div></div><div class="sc-ico">💳</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="nx-table">
+          <thead>
+            <tr>
+              <th>اسم الخادم</th>
+              <th>البيئة</th>
+              <th>الحالة</th>
+              <th>الرابط</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "servers") {
+    const cardsHtml = visibleServers.length ? visibleServers.map(s => {
+      const stBadge = s.status === "running"
+        ? `<span class="tag-pill tag-run"><span class="dot"></span>Running</span>`
+        : s.status === "booting"
+          ? `<span class="tag-pill tag-boot"><span class="dot"></span>Booting</span>`
+          : s.status === "banned"
+            ? `<span class="tag-pill tag-ban"><span class="dot"></span>Banned</span>`
+            : `<span class="tag-pill tag-stop"><span class="dot"></span>Stopped</span>`;
+      const url = s.generatedUrl || buildGeneratedUrl(s.folder);
+      return `
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">${escapeHtml(s.name)}</h3>
+            ${stBadge}
+          </div>
+          <p style="margin-bottom:10px">${escapeHtml(s.desc || s.runtime)}</p>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">
+            <div>البيئة: <span class="mono">${escapeHtml(s.runtime)}</span> · ملف التشغيل: <span class="mono">${escapeHtml(s.mainFile)}</span></div>
+            <div style="margin-top:4px">الرابط: <span class="mono" style="color:var(--royal-blue)">${escapeHtml(url)}</span></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm ok" onclick="serverControl('${escapeAttr(s.id)}','start')">▶ تشغيل</button>
+            <button class="btn-sm warn" onclick="serverControl('${escapeAttr(s.id)}','restart')">🔄 إعادة تشغيل</button>
+            <button class="btn-sm" onclick="serverControl('${escapeAttr(s.id)}','stop')">⏹ إيقاف</button>
+            <button class="btn-sm acc" onclick="selectAndOpenConsole('${escapeAttr(s.id)}')">📟 الكونسول</button>
+            <button class="btn-sm" onclick="selectAndOpenEditor('${escapeAttr(s.id)}')">✏️ المحرر</button>
+            <button class="btn-sm danger" onclick="deleteServerById('${escapeAttr(s.id)}')">🗑️ حذف</button>
+          </div>
+        </div>
+      `;
+    }).join("") : `<div class="card"><p>لا توجد خوادم مسجلة حالياً. ابدأ بإنشاء خادم جديد.</p></div>`;
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>🖥️ خوادمك (${visibleServers.length} / ${limit})</h2>
+          <p>تحكم في تشغيل وإيقاف وتعديل وحذف خوادمك بضغطة واحدة.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء خادم</button>
+          <button class="btn-sm danger" onclick="openDeleteServerByNameModal()">🗑️ حذف بالاسم</button>
+        </div>
+      </div>
+      <div class="grid-2">${cardsHtml}</div>
+    `;
+    return;
+  }
+
+  if (sec === "create-server") {
+    const selRt = platform.selectedCreateRuntime || "python";
+    const rtCards = RUNTIMES_CATALOG.map(r => `
+      <div class="choice-card ${r.id === selRt ? "selected" : ""}" onclick="pickCreateRuntime('${escapeAttr(r.id)}')">
+        <div class="cc-top"><span>${r.icon}</span><span class="mono" style="font-size:10px;color:var(--muted)">${escapeHtml(r.main)}</span></div>
+        <div class="cc-name">${escapeHtml(r.name)}</div>
+        <div class="cc-desc">${escapeHtml(r.desc)}</div>
+      </div>
+    `).join("");
+
+    const dbCards = DATABASES_CATALOG.map(d => `
+      <div class="choice-card" onclick="quickCreateDatabaseServer('${escapeAttr(d.id)}')">
+        <div class="cc-top"><span>${d.icon}</span><span class="mono" style="font-size:10px;color:var(--ok)">DB</span></div>
+        <div class="cc-name">${escapeHtml(d.name)}</div>
+        <div class="cc-desc">${escapeHtml(d.desc)}</div>
+      </div>
+    `).join("");
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>➕ إنشاء خادم جديد (بيئات التشغيل وقواعد البيانات)</h2>
+          <p>اختر بيئة التشغيل المناسبة وأدخل اسم السيرفر ليتم إنشاؤه وتشغيله تلقائياً.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3>1. اختر بيئة التشغيل</h3>
+        <div class="choice-grid" style="margin-top:10px">${rtCards}</div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <label class="label">اسم الخادم *</label>
+            <input class="input" id="newSrvName" placeholder="مثال: ehab-bot-v1">
+          </div>
+          <div>
+            <label class="label">ملف التشغيل الرئيسي</label>
+            <input class="input mono" id="newSrvMain" value="${escapeAttr((RUNTIMES_CATALOG.find(x => x.id === selRt) || RUNTIMES_CATALOG[0]).main)}">
+          </div>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="label">وصف مختصر (اختياري)</label>
+          <input class="input" id="newSrvDesc" placeholder="وصف البوت أو التطبيق...">
+        </div>
+        <div style="margin-bottom:14px">
+          <label class="label">كود البداية</label>
+          <textarea class="textarea mono" id="newSrvCode" rows="5">${escapeHtml((RUNTIMES_CATALOG.find(x => x.id === selRt) || RUNTIMES_CATALOG[0]).starter)}</textarea>
+        </div>
+        <button class="btn-primary" onclick="submitCreateServerForm()">🚀 إنشاء وتشغيل الخادم الآن</button>
+      </div>
+
+      <div class="card">
+        <h3>2. إنشاء خادم قاعدة بيانات سريع</h3>
+        <p style="margin-bottom:12px">انقر على أي قاعدة بيانات لإنشاء خادم مهيأ لها مباشرة.</p>
+        <div class="choice-grid">${dbCards}</div>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "console") {
+    if (!activeSrv) {
+      container.innerHTML = `
+        <div class="sec-banner">
+          <div><h2>📟 الكونسول وإدارة الملفات</h2><p>لا يوجد خادم محدد حالياً.</p></div>
+          <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء خادم</button>
+        </div>
+      `;
+      return;
+    }
+
+    const srvOpts = visibleServers.map(s =>
+      `<option value="${escapeAttr(s.id)}" ${s.id === activeSrv.id ? "selected" : ""}>${escapeHtml(s.name)} (${escapeHtml(s.status)})</option>`
+    ).join("");
+
+    const fileEntries = Object.entries(activeSrv.files || {});
+    const fileRows = fileEntries.map(([fname, fcontent]) => `
+      <tr>
+        <td class="mono" style="font-weight:700">${escapeHtml(fname)}</td>
+        <td class="mono" style="color:var(--muted)">${String(fcontent || "").length} chars</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm acc" onclick="selectAndOpenEditor('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">✏️ تحرير</button>
+            <button class="btn-sm" onclick="setServerMainFile('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">🎯 تعيين كملف تشغيل</button>
+            <button class="btn-sm danger" onclick="deleteServerFile('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted)">لا توجد ملفات في هذا الخادم</td></tr>`;
+
+    const logsArr = Array.isArray(activeSrv.logs) && activeSrv.logs.length ? activeSrv.logs : ["Initializing..."];
+    const logsHtml = logsArr.map(line => {
+      const sLine = String(line);
+      const cls = sLine.includes("[ERR]") || sLine.toLowerCase().includes("error")
+        ? "console-line-err"
+        : sLine.startsWith("$")
+          ? "console-line-cmd"
+          : (sLine.includes("[SYSTEM]") || sLine.includes("[PIP]") || sLine.includes("[BOT]") || sLine.includes("[OK]") || sLine.includes("[EXEC]") || sLine.includes("[ONLINE]") || sLine.includes("[HOST]"))
+            ? "console-line-sys"
+            : "";
+      return `<div class="${cls}">${escapeHtml(sLine)}</div>`;
+    }).join("");
+
+    const genUrl = activeSrv.generatedUrl || buildGeneratedUrl(activeSrv.folder);
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>📟 الكونسول والملفات — ${escapeHtml(activeSrv.name)}</h2>
+          <p>المسار والرابط: <span class="mono" style="color:var(--royal-blue)">${escapeHtml(genUrl)}</span> · ملف التشغيل: <span class="mono">${escapeHtml(activeSrv.mainFile)}</span></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select class="select" style="width:auto;min-width:190px" onchange="selectAndOpenConsole(this.value)">${srvOpts}</select>
+          <button class="btn-sm" onclick="copyTextSafe('${escapeAttr(genUrl)}','تم نسخ الرابط ✅')">📋 نسخ الرابط</button>
+          <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ فتح المحرر</button>
+        </div>
+      </div>
+
+      ${activeSrv.status === "booting" ? `
+        <div class="countdown-banner">
+          <div><b>⏳ جاري تهيئة وتشغيل الخادم...</b> <span style="color:var(--muted);font-size:12px">يتم تجهيز البيئة والمخرجات تلقائياً</span></div>
+          <div class="countdown-num" id="bootCountdownNum">${activeSrv.bootSeconds || 5}s</div>
+        </div>
+      ` : ""}
+
+      <div class="panel">
+        <div class="console-split">
+          <div>
+            <div class="console-box" id="srvConsoleBox">${logsHtml}</div>
+            <form onsubmit="submitConsoleCommand(event,'${escapeAttr(activeSrv.id)}')" style="display:flex;gap:8px;margin-top:10px">
+              <input class="input mono" id="srvCmdInput" placeholder="أدخل أمراً مثل: pip install requests أو ls أو clear..." autocomplete="off">
+              <button type="submit" class="btn-sm acc">إرسال</button>
+            </form>
+          </div>
+          <div class="side">
+            <button class="btn-block primary" onclick="serverControl('${escapeAttr(activeSrv.id)}','start')">▶ تشغيل الخادم</button>
+            <button class="btn-block" onclick="serverControl('${escapeAttr(activeSrv.id)}','restart')">🔄 إعادة تشغيل</button>
+            <button class="btn-block danger" onclick="serverControl('${escapeAttr(activeSrv.id)}','stop')">⏹ إيقاف الخادم</button>
+            <button class="btn-block" onclick="triggerUploadFilesToServer('${escapeAttr(activeSrv.id)}')">📤 رفع ملفات للخادم</button>
+            <button class="btn-block" onclick="downloadServerZip('${escapeAttr(activeSrv.id)}')">📦 تحميل ZIP</button>
+            <button class="btn-block danger" onclick="deleteServerById('${escapeAttr(activeSrv.id)}')">🗑️ حذف الخادم</button>
+
+            <div class="stat"><div class="ico">⚡</div><div><small>الحالة</small><b>${escapeHtml(activeSrv.status.toUpperCase())}</b></div></div>
+            <div class="stat"><div class="ico">🧠</div><div><small>الذاكرة RAM</small><b class="mono">${activeSrv.ramUsed || 0} / ${activeSrv.ramLimit || 1024} MB</b></div></div>
+            <div class="stat"><div class="ico">💾</div><div><small>التخزين</small><b class="mono">${activeSrv.diskUsed || 120} MB / 1000 GB</b></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <h3 style="margin:0">📂 ملفات الخادم (${fileEntries.length})</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm acc" onclick="createNewServerFileModal('${escapeAttr(activeSrv.id)}')">+ ملف جديد</button>
+            <button class="btn-sm" onclick="triggerUploadFilesToServer('${escapeAttr(activeSrv.id)}')">📤 رفع ملف</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:0">
+          <table class="nx-table">
+            <thead><tr><th>اسم الملف</th><th>الحجم</th><th>الإجراءات</th></tr></thead>
+            <tbody>${fileRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const box = $("#srvConsoleBox");
+    if (box) box.scrollTop = box.scrollHeight;
+    if (location.protocol.startsWith("http")) attachRealLogStream(activeSrv.id);
+    return;
+  }
+
+  if (sec === "services") {
+    const cardsHtml = SERVICES_CATALOG.map(svc => `
+      <div class="svc-card">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <span class="svc-badge ${svc.free ? "free" : "paid"}">${escapeHtml(svc.badge)}</span>
+            <span class="svc-price">${svc.free ? "مجاني" : "€" + Number(svc.price).toFixed(2)}</span>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;color:var(--royal-blue)">${escapeHtml(svc.title)}</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.6">${escapeHtml(svc.desc)}</p>
+        </div>
+        <button class="btn ${svc.free ? "btn-primary" : ""}" style="width:100%;justify-content:center" onclick="handleServiceActivation('${escapeAttr(svc.id)}')">
+          ${escapeHtml(svc.btn)}
+        </button>
+      </div>
+    `).join("");
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>🛒 الخدمات المجانية والمدفوعة</h2>
+          <p>رصيدك الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b> · لا يتم خصم الرصيد إلا عند تفعيل خدمة مدفوعة وتأكيدها.</p>
+        </div>
+        <button class="btn-sm acc" onclick="navigatePortal('billing')">💳 شحن الرصيد</button>
+      </div>
+      <div class="services-grid">${cardsHtml}</div>
+    `;
+    return;
+  }
+
+  if (sec === "billing") {
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>👑 الفوترة وخطط PRO</h2>
+          <p>الرصيد الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b> · الخطة الحالية: <b>${u.plan.toUpperCase()}</b></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🆓 الخطة المجانية (FREE)</h3>
+          <p style="margin-bottom:12px">• حتى 5 خوادم نشطة · مساحة تخزين 1000 GB · وصول للكونسول ومحرر الأكواد.</p>
+          <button class="btn-sm" disabled>الخطة الأساسية</button>
+        </div>
+        <div class="card" style="border-color:var(--accent)">
+          <h3>👑 خطة المحترفين (PRO — €2.99/شهر)</h3>
+          <p style="margin-bottom:12px">• حتى 16 خادماً نشطاً · ذاكرة أعلى · نسخ احتياطية إضافية · أولوية التشغيل.</p>
+          <button class="btn-primary" onclick="upgradeToProPlan()">${u.plan === "pro" ? "مفعّلة حالياً ✅" : "ترقية إلى PRO (€2.99)"}</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💳 شحن الرصيد التجريبي / الفوري</h3>
+        <p style="margin-bottom:12px">أضف رصيداً لاختبار تفعيل الخدمات المدفوعة أو الترقية إلى PRO.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm ok" onclick="addTopupBalance(5)">+ €5.00</button>
+          <button class="btn-sm ok" onclick="addTopupBalance(10)">+ €10.00</button>
+          <button class="btn-sm ok" onclick="addTopupBalance(25)">+ €25.00</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "free-claims") {
+    const claims = u.claimsCount || 0;
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div>
+          <h2>🎁 المطالبات المجانية</h2>
+          <p>طالب بفتحات خوادم إضافية مجانية لحسابك (المستخدم: <b>${claims} / 2</b>).</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>➕ فتحة خادم إضافية مجانية</h3>
+        <p style="margin-bottom:12px">تزيد الحد الأقصى لخوادمك بمقدار +1 خادم إضافي.</p>
+        <button class="btn-primary" onclick="claimFreeSlot()">🎁 المطالبة بفتحة خادم (+1)</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "friends") {
+    const refLink = `${location.origin || "https://ehab-vps.app"}/?ref=${encodeURIComponent(u.username)}`;
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div><h2>👥 الأصدقاء والدعوات</h2><p>شارك رابط الدعوة الخاص بك مع أصدقائك.</p></div>
+      </div>
+      <div class="card">
+        <h3>🔗 رابط الدعوة الخاص بك</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <input class="input mono" readonly value="${escapeAttr(refLink)}" style="flex:1">
+          <button class="btn-sm acc" onclick="copyTextSafe('${escapeAttr(refLink)}','تم نسخ رابط الدعوة ✅')">📋 نسخ الرابط</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "websites") {
+    const itemsHtml = visibleServers.map(s => {
+      const url = s.generatedUrl || buildGeneratedUrl(s.folder);
+      return `
+        <div class="card">
+          <h3>🌐 ${escapeHtml(s.name)}</h3>
+          <p class="mono" style="color:var(--royal-blue);margin-bottom:10px">${escapeHtml(url)}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a class="btn-sm acc" href="${escapeAttr(url)}" target="_blank">فتح الرابط ↗</a>
+            <button class="btn-sm" onclick="copyTextSafe('${escapeAttr(url)}','تم نسخ الرابط ✅')">📋 نسخ</button>
+          </div>
+        </div>
+      `;
+    }).join("") || `<div class="card"><p>لا توجد روابط خوادم حالياً.</p></div>`;
+    container.innerHTML = `
+      <div class="sec-banner"><div><h2>🌐 مواقع الويب والنطاقات</h2><p>روابط ومسارات الخوادم والخدمات النشطة.</p></div></div>
+      <div class="grid-2">${itemsHtml}</div>
+    `;
+    return;
+  }
+
+  if (sec === "store") {
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div><h2>🛒 المتجر</h2><p>قوالب جاهزة وإضافات سريعة لخوادمك.</p></div>
+        <button class="btn-sm acc" onclick="navigatePortal('services')">عرض كل الخدمات</button>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>🐍 قالب بوت بايثون احترافي</h3><p style="margin-bottom:10px">جاهز للتشغيل الفوري بملف main.py.</p><button class="btn-sm ok" onclick="handleServiceActivation('free-py-bot')">تفعيل مجاناً</button></div>
+        <div class="card"><h3>🟨 قالب سيرفر Node.js</h3><p style="margin-bottom:10px">جاهز للتشغيل الفوري بملف index.js.</p><button class="btn-sm ok" onclick="handleServiceActivation('free-js-srv')">تفعيل مجاناً</button></div>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "github") {
+    const connected = !!u.githubConnected;
+    container.innerHTML = `
+      <div class="sec-banner"><div><h2>🐙 ربط ومزامنة GitHub</h2><p>الحالة: <b>${connected ? "متصل ✅" : "غير متصل"}</b></p></div></div>
+      <div class="card">
+        <h3>🔄 حالة الربط مع GitHub</h3>
+        <p style="margin-bottom:12px">قم بتبديل حالة الربط أو استيراد مشروع جديد.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm acc" onclick="toggleGithubConnection()">${connected ? "فصل الربط" : "ربط GitHub الآن"}</button>
+          <button class="btn-sm" onclick="navigatePortal('create-server')">➕ إنشاء مشروع</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "profile") {
+    container.innerHTML = `
+      <div class="sec-banner"><div><h2>👤 الملف الشخصي</h2><p>بيانات الحساب والصلاحيات.</p></div></div>
+      <div class="card">
+        <p><b>اسم المستخدم:</b> <span class="mono">${escapeHtml(u.username)}</span></p>
+        <p><b>البريد الإلكتروني:</b> <span class="mono">${escapeHtml(u.email || "-")}</span></p>
+        <p><b>الدور:</b> <b>${escapeHtml(u.role)}</b> · <b>الخطة:</b> <b>${escapeHtml(u.plan)}</b></p>
+        <p><b>الرصيد:</b> <b>€${Number(u.balance || 0).toFixed(2)}</b></p>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "settings") {
+    container.innerHTML = `
+      <div class="sec-banner"><div><h2>⚙️ الإعدادات</h2><p>إعدادات الواجهة والحساب.</p></div></div>
+      <div class="card">
+        <h3>🎨 السمة والمظهر</h3>
+        <p style="margin-bottom:12px">الوضع الحالي: <b>${platform.dayMode ? "السمة الفاتحة ☀️" : "السمة الداكنة 🌙"}</b></p>
+        <button class="btn-sm acc" onclick="toggleDayNightTheme()">تبديل السمة الآن</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (sec === "ai") {
+    const providers = u.aiProviders || { OpenAI: false, Gemini: true, Claude: false, DeepSeek: false };
+    const items = Object.entries(providers).map(([name, active]) => `
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div><h3 style="margin:0">🤖 ${escapeHtml(name)}</h3><p>الحالة: <b>${active ? "مفعّل ✅" : "معطّل"}</b></p></div>
+        <button class="btn-sm ${active ? "warn" : "ok"}" onclick="toggleAiProvider('${escapeAttr(name)}')">${active ? "تعطيل" : "تفعيل"}</button>
+      </div>
+    `).join("");
+    container.innerHTML = `
+      <div class="sec-banner"><div><h2>🤖 اتصالات الذكاء الاصطناعي</h2><p>إدارة مزودي الذكاء الاصطناعي لحسابك.</p></div></div>
+      <div class="grid-2">${items}</div>
+    `;
+    return;
+  }
+
+  if (sec === "invoices") {
+    const invRows = (platform.invoices || []).map(inv => `
+      <tr>
+        <td class="mono">${escapeHtml(inv.id)}</td>
+        <td>${escapeHtml(inv.date)}</td>
+        <td>${escapeHtml(inv.item)}</td>
+        <td class="mono">${escapeHtml(inv.amount)}</td>
+        <td><span class="tag-pill tag-free">${escapeHtml(inv.status)}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا توجد فواتير</td></tr>`;
+    container.innerHTML = `
+      <div class="sec-banner"><div><h2>🧾 الفواتير</h2><p>سجل الفواتير والعمليات المالية.</p></div></div>
+      <div class="table-wrap"><table class="nx-table"><thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${invRows}</tbody></table></div>
+    `;
+    return;
+  }
+
+  if (sec === "support") {
+    const tRows = (platform.tickets || []).map(t => `
+      <tr>
+        <td class="mono">${escapeHtml(t.id)}</td>
+        <td>${escapeHtml(t.subject)}</td>
+        <td>${escapeHtml(t.priority)}</td>
+        <td><span class="tag-pill tag-paid">${escapeHtml(t.status)}</span></td>
+        <td class="mono">${escapeHtml(t.date)}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا توجد تذاكر دعم مفتوحة</td></tr>`;
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div><h2>🛟 الدعم الفني ومركز المساعدة</h2><p>أرسل تذكرة دعم أو تواصل مباشرة عبر <a href="https://t.me/Y_20_20" target="_blank" style="color:var(--accent)">@Y_20_20</a>.</p></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>📩 إرسال تذكرة دعم فني</h3>
+        <div class="row" style="display:block"><label class="label">عنوان التذكرة</label><input class="input" id="tktSubject" placeholder="مثال: استفسار عن تشغيل البوت"></div>
+        <div class="row" style="display:block"><label class="label">الأولوية</label><select class="select" id="tktPriority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div>
+        <div class="row" style="display:block"><label class="label">تفاصيل المشكلة أو الطلب</label><textarea class="textarea" id="tktMsg" rows="4" placeholder="اكتب التفاصيل هنا..."></textarea></div>
+        <button class="btn-primary" onclick="submitSupportTicket()">📨 إرسال التذكرة</button>
+      </div>
+      <div class="table-wrap"><table class="nx-table"><thead><tr><th>الرمز</th><th>العنوان</th><th>الأولوية</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${tRows}</tbody></table></div>
+    `;
+    return;
+  }
+
+  if (sec === "admin" && isAdmin) {
+    const usersList = Object.values(platform.users || {});
+    const uRows = usersList.map(usr => `
+      <tr>
+        <td class="mono" style="font-weight:700">${escapeHtml(usr.username)}</td>
+        <td>${escapeHtml(usr.role)}</td>
+        <td>${escapeHtml(usr.plan)}</td>
+        <td class="mono">€${Number(usr.balance || 0).toFixed(2)}</td>
+        <td>${usr.banned ? `<span class="tag-pill tag-ban">محظور</span>` : `<span class="tag-pill tag-free">نشط</span>`}</td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn-sm ok" onclick="adminAdjustBalance('${escapeAttr(usr.username)}', 10)">+€10</button>
+            <button class="btn-sm ${usr.banned ? "ok" : "danger"}" onclick="adminToggleBanUser('${escapeAttr(usr.username)}')">${usr.banned ? "فك الحظر" : "حظر"}</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    const sRows = platform.servers.map(srv => `
+      <tr>
+        <td class="mono">${escapeHtml(srv.name)}</td>
+        <td class="mono">${escapeHtml(srv.owner)}</td>
+        <td class="mono">${escapeHtml(srv.runtime)}</td>
+        <td>${escapeHtml(srv.status)}</td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn-sm ok" onclick="serverControl('${escapeAttr(srv.id)}','start')">▶</button>
+            <button class="btn-sm warn" onclick="serverControl('${escapeAttr(srv.id)}','stop')">⏹</button>
+            <button class="btn-sm danger" onclick="serverControl('${escapeAttr(srv.id)}','${srv.status === "banned" ? "unban" : "ban"}')">${srv.status === "banned" ? "فك حظر" : "حظر"}</button>
+            <button class="btn-sm danger" onclick="deleteServerById('${escapeAttr(srv.id)}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    container.innerHTML = `
+      <div class="sec-banner">
+        <div><h2>🛡️ لوحة الأدمن</h2><p>إدارة المستخدمين والخوادم والأرصدة والحظر.</p></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat-card"><div><div class="sc-lbl">إجمالي المستخدمين</div><div class="sc-val">${usersList.length}</div></div><div class="sc-ico">👥</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">إجمالي الخوادم</div><div class="sc-val">${platform.servers.length}</div></div><div class="sc-ico">🖥️</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الخوادم النشطة</div><div class="sc-val">${platform.servers.filter(x => x.status === "running").length}</div></div><div class="sc-ico">🚀</div></div>
+      </div>
+
+      <h3 style="margin:12px 0 8px">👥 إدارة المستخدمين</h3>
+      <div class="table-wrap"><table class="nx-table"><thead><tr><th>المستخدم</th><th>الدور</th><th>الخطة</th><th>الرصيد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${uRows}</tbody></table></div>
+
+      <h3 style="margin:12px 0 8px">🖥️ إدارة جميع الخوادم</h3>
+      <div class="table-wrap"><table class="nx-table"><thead><tr><th>الخادم</th><th>المالك</th><th>البيئة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${sRows}</tbody></table></div>
+    `;
+  }
+}
+
+/* ==================== دوال النماذج والأحداث التفاعلية ==================== */
+function pickCreateRuntime(rtId) {
+  platform.selectedCreateRuntime = rtId;
+  const rtObj = RUNTIMES_CATALOG.find(r => r.id === rtId) || RUNTIMES_CATALOG[0];
+  renderPortalSection("create-server");
+  const mainEl = $("#newSrvMain");
+  const codeEl = $("#newSrvCode");
+  if (mainEl) mainEl.value = rtObj.main;
+  if (codeEl) codeEl.value = rtObj.starter;
+}
+
+function submitCreateServerForm() {
+  const name = ($("#newSrvName").value || "").trim();
+  const rt = platform.selectedCreateRuntime || "python";
+  const mainFile = ($("#newSrvMain").value || "").trim();
+  const desc = ($("#newSrvDesc").value || "").trim();
+  const starterCode = $("#newSrvCode").value;
+
+  if (!name) {
+    toast("يرجى إدخال اسم الخادم أولاً", "err");
+    return;
+  }
+  const srv = createServerRecord({ name, runtime: rt, mainFile, desc, starterCode, autoStart: true });
+  if (srv) {
+    toast(`تم إنشاء وتشغيل الخادم ${srv.name} ✅`, "ok");
+    navigatePortal("console");
+  }
+}
+
+function quickCreateDatabaseServer(dbId) {
+  const dbObj = DATABASES_CATALOG.find(d => d.id === dbId);
+  if (!dbObj) return;
+  const srv = createServerRecord({
+    name: `${dbObj.id}-db-${Math.floor(100 + Math.random() * 899)}`,
+    runtime: "python",
+    desc: `${dbObj.name} (${dbObj.desc})`,
+    mainFile: dbObj.main,
+    starterCode: dbObj.starter,
+    autoStart: true
+  });
+  if (srv) {
+    toast(`تم إنشاء خادم قاعدة البيانات ${dbObj.name} ✅`, "ok");
+    navigatePortal("console");
+  }
+}
+
+async function submitConsoleCommand(ev, srvId) {
+  ev.preventDefault();
+  const inp = $("#srvCmdInput");
+  if (!inp) return;
+  const cmd = (inp.value || "").trim();
+  if (!cmd) return;
+  inp.value = "";
+  appendLiveLogLine(srvId, `$ ${cmd}`);
+
+  if (cmd === "clear") {
+    const srv = platform.servers.find(s => s.id === srvId);
+    if (srv) srv.logs = ["[SYSTEM] Console cleared."];
+    savePlatform(true);
+    renderPortalSection("console");
+    return;
+  }
+
+  if (location.protocol.startsWith("http")) {
+    try {
+      const res = await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/command`, "POST", { command: cmd });
+      if (res && res.output) {
+        String(res.output).split("\n").forEach(line => {
+          if (line.trim()) appendLiveLogLine(srvId, line);
+        });
+      }
+      return;
+    } catch (_) {}
+  }
+
+  appendLiveLogLine(srvId, `[OK] Executed: ${cmd}`);
+}
+
+async function createNewServerFileModal(srvId) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  const fname = await askInput({
+    title: "+ إنشاء ملف جديد",
+    label: "اسم الملف (مثال: bot.py أو config.json)",
+    placeholder: "bot.py",
+    okText: "إنشاء"
+  });
+  if (!fname) return;
+  const clean = fname.trim();
+  srv.files = srv.files || {};
+  if (!srv.files[clean]) srv.files[clean] = "";
+  savePlatform();
+  if (location.protocol.startsWith("http")) {
+    try {
+      await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files`, "POST", { path: clean, content: "" });
+    } catch (_) {}
+  }
+  toast(`تم إنشاء الملف ${clean} ✅`, "ok");
+  renderPortalSection("console");
+}
+
+async function setServerMainFile(srvId, fname) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  srv.mainFile = fname;
+  savePlatform();
+  if (location.protocol.startsWith("http")) {
+    try {
+      await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files`, "POST", {
+        path: fname,
+        content: (srv.files && srv.files[fname]) || "",
+        setAsMain: true
+      });
+    } catch (_) {}
+  }
+  toast(`تم تعيين ${fname} كملف تشغيل رئيسي ✅`, "ok");
+  renderPortalSection("console");
+}
+
+async function deleteServerFile(srvId, fname) {
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv || !srv.files) return;
+  const ok = await askConfirm({
+    title: "🗑️ حذف ملف",
+    message: `هل تريد حذف الملف <b>${escapeHtml(fname)}</b>؟`,
+    okText: "حذف",
+    danger: true
+  });
+  if (!ok) return;
+  delete srv.files[fname];
+  savePlatform();
+  if (location.protocol.startsWith("http")) {
+    try {
+      await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files/delete`, "POST", { path: fname });
+    } catch (_) {}
+  }
+  toast(`تم حذف ${fname}`, "warn");
+  renderPortalSection("console");
+}
+
+let pendingUploadServerId = null;
+function triggerUploadFilesToServer(srvId) {
+  pendingUploadServerId = srvId;
+  const inp = $("#srvFileUploader");
+  if (inp) {
+    inp.value = "";
+    inp.click();
+  }
+}
+
+$("#srvFileUploader").onchange = async e => {
+  const files = [...(e.target.files || [])];
+  const srvId = pendingUploadServerId || platform.selectedServerId;
+  if (!files.length || !srvId) return;
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv) return;
+  srv.files = srv.files || {};
+
+  for (const f of files) {
+    const txt = await f.text();
+    srv.files[f.name] = txt;
+    appendLiveLogLine(srvId, `[UPLOAD] Uploaded "${f.name}" (${f.size} bytes)`);
+    if (location.protocol.startsWith("http")) {
+      try {
+        await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files`, "POST", { path: f.name, content: txt });
+      } catch (_) {}
+    }
+  }
+  savePlatform();
+  toast(`تم رفع ${files.length} ملف بنجاح ✅`, "ok");
+  renderPortalSection("console");
+};
+
+function downloadServerZip(srvId) {
+  if (location.protocol.startsWith("http")) {
+    const tokenParam = authToken ? `?token=${encodeURIComponent(authToken)}` : "";
+    window.open(`/api/servers/${encodeURIComponent(srvId)}/download${tokenParam}`, "_blank");
+    return;
+  }
+  const srv = platform.servers.find(s => s.id === srvId);
+  if (!srv || typeof JSZip === "undefined") {
+    toast("تعذر تصدير ZIP محلياً", "warn");
+    return;
+  }
+  const zip = new JSZip();
+  Object.entries(srv.files || {}).forEach(([k, v]) => zip.file(k, v));
+  zip.generateAsync({ type: "blob" }).then(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${srv.folder || srv.name}.zip`;
+    a.click();
+    toast("تم تحميل أرشيف ZIP ✅", "ok");
+  });
+}
+
+function toggleGithubConnection() {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  u.githubConnected = !u.githubConnected;
+  savePlatform();
+  toast(u.githubConnected ? "تم ربط حساب GitHub بنجاح ✅" : "تم فصل ربط GitHub", "ok");
+  renderPortalSection("github");
+}
+
+function toggleAiProvider(provName) {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  u.aiProviders = u.aiProviders || {};
+  u.aiProviders[provName] = !u.aiProviders[provName];
+  savePlatform();
+  toast(`${provName}: ${u.aiProviders[provName] ? "مفعّل ✅" : "معطّل"}`, "ok");
+  renderPortalSection("ai");
+}
+
+async function submitSupportTicket() {
+  const u = getCurrentUserObj();
+  if (!u) return;
+  const subj = ($("#tktSubject").value || "").trim();
+  const prio = ($("#tktPriority").value || "normal").trim();
+  const msg = ($("#tktMsg").value || "").trim();
+  if (!subj || !msg) {
+    toast("يرجى إدخال عنوان التذكرة ونص الرسالة", "err");
+    return;
+  }
+  if (location.protocol.startsWith("http")) {
+    try {
+      await apiRequest("/api/support/ticket", "POST", { subject: subj, priority: prio, message: msg });
+    } catch (_) {}
+  }
+  platform.tickets = platform.tickets || [];
+  platform.tickets.unshift({
+    id: "TKT-" + Math.floor(100000 + Math.random() * 900000),
+    user: u.username,
+    subject: subj,
+    priority: prio,
+    status: "open",
+    date: new Date().toISOString().slice(0, 10)
+  });
+  savePlatform();
+  toast("تم إرسال تذكرة الدعم الفني بنجاح ✅", "ok");
+  renderPortalSection("support");
+}
+
+function adminAdjustBalance(username, amount) {
+  const target = platform.users[username];
+  if (!target) return;
+  target.balance = Number(((target.balance || 0) + Number(amount || 0)).toFixed(2));
+  savePlatform();
+  updatePortalHeaderState();
+  toast(`تم تعديل رصيد ${username} إلى €${target.balance.toFixed(2)} ✅`, "ok");
+  renderPortalSection("admin");
+}
+
+function adminToggleBanUser(username) {
+  const target = platform.users[username];
+  if (!target) return;
+  target.banned = !target.banned;
+  savePlatform();
+  toast(target.banned ? `تم حظر ${username}` : `تم فك الحظر عن ${username}`, "warn");
+  renderPortalSection("admin");
+}
+
+/* ==================== محرر الأكواد (Monaco Editor) ==================== */
+const EDITOR_STORAGE_KEY = "ehab_code_editor_files_v1";
+const PREFS_KEY = "ehab_code_editor_prefs_v1";
+
+let prefs = {
+  theme: "vs-dark",
+  fontSize: 14,
+  tabSize: 4,
+  wordWrap: "on",
+  minimap: true,
+  lineNumbers: "on",
+  renderWhitespace: "none",
+  autoSave: true,
+  cursorStyle: "line",
+  smoothScrolling: true
+};
+try {
+  const sp = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
+  if (sp) prefs = { ...prefs, ...sp };
+} catch (e) {}
+
+const DEFAULT_EDITOR_FILES = {
+  "main.py": "# EHAB VPS Code Editor\nimport time\n\ndef main():\n    print('Hello from EHAB VPS Editor!')\n    while True:\n        time.sleep(60)\n\nif __name__ == '__main__':\n    main()\n",
+  "index.js": "// Node.js / JavaScript Entrypoint\nconsole.log('EHAB VPS JS Server Ready!');\n",
+  "README.md": "# EHAB VPS Project\n\nاستخدم محرر الأكواد لتعديل الملفات وحفظها مباشرة في السيرفر.\n"
+};
+
+let edFiles = { ...DEFAULT_EDITOR_FILES };
+try {
+  const ef = JSON.parse(localStorage.getItem(EDITOR_STORAGE_KEY) || "null");
+  if (ef && Object.keys(ef).length) edFiles = ef;
+} catch (e) {}
+
+let openTabs = ["main.py"];
+let activeTab = "main.py";
+let dirtyTabs = new Set();
+let editor = null;
+let monacoReady = false;
+const models = new Map();
+let savedScrollTop = 0;
+
+function syncEditorWithActiveServer() {
+  const srv = getActiveServer();
+  if (srv && srv.files && Object.keys(srv.files).length) {
+    edFiles = { ...srv.files };
+    const keys = Object.keys(edFiles);
+    const preferred = (srv.mainFile && edFiles[srv.mainFile] !== undefined) ? srv.mainFile : keys[0];
+    openTabs = [preferred];
+    activeTab = preferred;
+    dirtyTabs.clear();
+  }
+}
+
+function openCodeEditorScreen(preferredFile = null) {
+  if (!getCurrentUserObj()) {
+    showScreen("#viewLogin");
+    return;
+  }
+  syncEditorWithActiveServer();
+  if (preferredFile && edFiles[preferredFile] !== undefined) {
+    if (!openTabs.includes(preferredFile)) openTabs.push(preferredFile);
+    activeTab = preferredFile;
+  }
+  showScreen("#viewEditor");
+  if (!editor && monacoReady) {
+    initMonacoInstance();
+  } else if (editor) {
+    openFileInEditor(activeTab);
+    setTimeout(() => editor.layout(), 60);
+  }
+  renderTabs();
+  renderFileTree();
+  updateTitle();
+}
+
+$("#backToPortalBtn").onclick = () => {
+  saveCurrentEditorFile();
+  navigatePortal(platform.activeSection || "home");
+};
+
+function guessLang(filename) {
+  const ext = (filename.split(".").pop() || "").toLowerCase();
+  const map = {
+    py: "python", js: "javascript", ts: "typescript", jsx: "javascript", tsx: "typescript",
+    html: "html", css: "css", json: "json", md: "markdown", sh: "shell", bash: "shell",
+    php: "php", sql: "sql", yaml: "yaml", yml: "yaml", xml: "xml", c: "c", cpp: "cpp",
+    java: "java", go: "go", rs: "rust", lua: "lua", txt: "plaintext"
+  };
+  return map[ext] || "plaintext";
+}
+
+function getOrCreateModel(path) {
+  if (models.has(path)) return models.get(path);
+  const content = edFiles[path] !== undefined ? edFiles[path] : "";
+  const model = monaco.editor.createModel(content, guessLang(path));
+  model.onDidChangeContent(() => {
+    if (path === activeTab) {
+      dirtyTabs.add(path);
+      renderTabs();
+      updateTitle();
+      if (prefs.autoSave) saveCurrentEditorFile(true);
+    }
+  });
+  models.set(path, model);
+  return model;
+}
+
+function openFileInEditor(path) {
+  if (edFiles[path] === undefined) edFiles[path] = "";
+  activeTab = path;
+  if (!openTabs.includes(path)) openTabs.push(path);
+  if (editor && monacoReady) {
+    const model = getOrCreateModel(path);
+    if (model.getValue() !== edFiles[path]) {
+      model.setValue(edFiles[path]);
+    }
+    editor.setModel(model);
+    monaco.editor.setModelLanguage(model, guessLang(path));
+    updateStatus();
+  }
+  renderTabs();
+  renderFileTree();
+  updateTitle();
+}
+
+function saveCurrentEditorFile(silent = false) {
+  if (!activeTab) return;
+  const val = (editor && models.has(activeTab))
+    ? models.get(activeTab).getValue()
+    : (edFiles[activeTab] || "");
+  edFiles[activeTab] = val;
+  dirtyTabs.delete(activeTab);
+
+  try { localStorage.setItem(EDITOR_STORAGE_KEY, JSON.stringify(edFiles)); } catch (_) {}
+
+  const srv = getActiveServer();
+  if (srv) {
+    srv.files = srv.files || {};
+    srv.files[activeTab] = val;
+    savePlatform(true);
+    if (location.protocol.startsWith("http") && !silent) {
+      apiRequest(`/api/servers/${encodeURIComponent(srv.id)}/files`, "POST", {
+        path: activeTab,
+        content: val
+      }).catch(() => {});
+    }
+  }
+  renderTabs();
+  updateTitle();
+  if (!silent) toast(`تم حفظ ${activeTab} ✅`, "ok");
+}
+
+$("#saveBtn").onclick = () => saveCurrentEditorFile(false);
+
+function closeTab(path, ev) {
+  if (ev) ev.stopPropagation();
+  if (openTabs.length === 1) {
+    toast("يجب بقاء ملف واحد مفتوح على الأقل", "warn");
+    return;
+  }
+  const idx = openTabs.indexOf(path);
+  openTabs.splice(idx, 1);
+  if (activeTab === path) {
+    const next = openTabs[Math.max(0, idx - 1)];
+    openFileInEditor(next);
+  } else {
+    renderTabs();
+  }
+}
+
+function renderTabs() {
+  const tabsEl = $("#tabs");
+  if (!tabsEl) return;
+  tabsEl.innerHTML = "";
+  openTabs.forEach(p => {
+    const d = document.createElement("div");
+    d.className = "tab" + (p === activeTab ? " active" : "") + (dirtyTabs.has(p) ? " dirty" : "");
+    d.innerHTML = `<span class="name">${escapeHtml(p)}</span><span class="x" title="إغلاق">×</span>`;
+    d.onclick = () => openFileInEditor(p);
+    d.querySelector(".x").onclick = e => closeTab(p, e);
+    tabsEl.appendChild(d);
+  });
+}
+
+function renderFileTree() {
+  const treeEl = $("#tree");
+  if (!treeEl) return;
+  treeEl.innerHTML = "";
+  Object.keys(edFiles).sort().forEach(path => {
+    const item = document.createElement("div");
+    item.className = "treeItem" + (path === activeTab ? " active" : "");
+    item.innerHTML = `<span class="ico">📄</span><span class="nm">${escapeHtml(path)}</span>`;
+    item.onclick = () => {
+      openFileInEditor(path);
+      closeAllDrawers();
+    };
+    treeEl.appendChild(item);
+  });
+}
+
+function updateTitle() {
+  const fnameEl = $("#fname");
+  if (!fnameEl) return;
+  const mark = dirtyTabs.has(activeTab) ? " *" : "";
+  fnameEl.textContent = (activeTab || "untitled") + mark;
+}
+
+function updateStatus() {
+  if (!editor) return;
+  const pos = editor.getPosition() || { lineNumber: 1, column: 1 };
+  $("#statPos").textContent = `Ln ${pos.lineNumber}, Col ${pos.column}`;
+  $("#statLang").textContent = guessLang(activeTab).toUpperCase();
+}
+
+function updateOutline() {
+  const list = $("#outlineList");
+  if (!list) return;
+  const text = (editor && editor.getModel()) ? editor.getModel().getValue() : (edFiles[activeTab] || "");
+  const lines = text.split("\n");
+  const symbols = [];
+  lines.forEach((ln, i) => {
+    const m = ln.match(/^\s*(def|class|async\s+def|function|const\s+\w+\s*=|let\s+\w+\s*=)\s+([A-Za-z0-9_]+)?/);
+    if (m) symbols.push({ line: i + 1, label: ln.trim().slice(0, 48) });
+  });
+  if (!symbols.length) {
+    list.innerHTML = `<div class="outlineEmpty">لا توجد دوال أو فئات مكتشفة في هذا الملف</div>`;
+    return;
+  }
+  list.innerHTML = symbols.map(s =>
+    `<div class="outItem level1" onclick="jumpToLine(${s.line})"><span class="oico">›</span><span>L${s.line}: ${escapeHtml(s.label)}</span></div>`
+  ).join("");
+}
+
+function jumpToLine(lineNum) {
+  closeAllDrawers();
+  if (editor) {
+    editor.revealLineInCenter(lineNum);
+    editor.setPosition({ lineNumber: lineNum, column: 1 });
+    editor.focus();
+  }
+}
+
+$("#newFileBtn").onclick = async () => {
+  const name = await askInput({ title: "ملف جديد", label: "اسم الملف", placeholder: "script.py", okText: "إنشاء" });
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (edFiles[clean] === undefined) edFiles[clean] = "";
+  openFileInEditor(clean);
+  saveCurrentEditorFile(true);
+  renderFileTree();
+  closeAllDrawers();
+};
+
+$("#newFolderBtn").onclick = async () => {
+  const folder = await askInput({ title: "مجلد جديد", label: "اسم المجلد", placeholder: "src", okText: "إنشاء" });
+  if (!folder || !folder.trim()) return;
+  const p = `${folder.trim().replace(/\/+$/, "")}/init.py`;
+  if (edFiles[p] === undefined) edFiles[p] = "";
+  openFileInEditor(p);
+  saveCurrentEditorFile(true);
+  renderFileTree();
+  closeAllDrawers();
+};
+
+$("#importBtn").onclick = () => {
+  const inp = $("#fileImporter");
+  inp.value = "";
+  inp.click();
+};
+
+$("#fileImporter").onchange = async e => {
+  const files = [...(e.target.files || [])];
+  if (!files.length) return;
+  for (const f of files) {
+    if (f.name.toLowerCase().endsWith(".zip") && typeof JSZip !== "undefined") {
+      const zip = await JSZip.loadAsync(f);
+      const entries = Object.values(zip.files).filter(entry => !entry.dir);
+      for (const entry of entries) {
+        edFiles[entry.name] = await entry.async("string");
+      }
+      if (entries[0]) openFileInEditor(entries[0].name);
+    } else {
+      edFiles[f.name] = await f.text();
+      openFileInEditor(f.name);
+    }
+  }
+  saveCurrentEditorFile(true);
+  renderFileTree();
+  closeAllDrawers();
+  toast(`تم استيراد ${files.length} ملف ✅`, "ok");
+};
+
+$("#exportBtn").onclick = () => {
+  if (typeof JSZip === "undefined") {
+    toast("مكتبة ZIP غير متوفرة حالياً", "warn");
+    return;
+  }
+  const zip = new JSZip();
+  Object.entries(edFiles).forEach(([k, v]) => zip.file(k, v));
+  zip.generateAsync({ type: "blob" }).then(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ehab-project.zip";
+    a.click();
+    toast("تم تصدير المشروع بصيغة ZIP ✅", "ok");
+  });
+};
+
+/* ==================== شريط البحث والاستبدال ومركز الأوامر ==================== */
+let findMatches = [];
+let findIdx = -1;
+let matchCase = false;
+let useRegex = false;
+
+function openFindBar() {
+  $("#findBar").classList.add("show");
+  $("#findInput").focus();
+  runFind();
+}
+$("#findBtn").onclick = openFindBar;
+$("#findClose").onclick = () => $("#findBar").classList.remove("show");
+$("#findCase").onclick = () => { matchCase = !matchCase; $("#findCase").classList.toggle("active", matchCase); runFind(); };
+$("#findRegex").onclick = () => { useRegex = !useRegex; $("#findRegex").classList.toggle("active", useRegex); runFind(); };
+$("#findInput").oninput = runFind;
+$("#findNext").onclick = () => stepFind(1);
+$("#findPrev").onclick = () => stepFind(-1);
+
+function runFind() {
+  const q = $("#findInput").value;
+  findMatches = [];
+  findIdx = -1;
+  if (!q || !editor || !editor.getModel()) {
+    $("#findInfo").textContent = "0/0";
+    return;
+  }
+  try {
+    findMatches = editor.getModel().findMatches(q, false, useRegex, matchCase, null, false);
+    if (findMatches.length) {
+      findIdx = 0;
+      editor.setSelection(findMatches[0].range);
+      editor.revealRangeInCenter(findMatches[0].range);
+    }
+    $("#findInfo").textContent = `${findMatches.length ? findIdx + 1 : 0}/${findMatches.length}`;
+  } catch (_) {
+    $("#findInfo").textContent = "err";
+  }
+}
+
+function stepFind(dir) {
+  if (!findMatches.length || !editor) return;
+  findIdx = (findIdx + dir + findMatches.length) % findMatches.length;
+  const r = findMatches[findIdx].range;
+  editor.setSelection(r);
+  editor.revealRangeInCenter(r);
+  $("#findInfo").textContent = `${findIdx + 1}/${findMatches.length}`;
+}
+
+$("#replaceOne").onclick = () => {
+  if (!editor || findIdx < 0 || !findMatches[findIdx]) return;
+  const rep = $("#replaceInput").value;
+  editor.executeEdits("replace", [{ range: findMatches[findIdx].range, text: rep }]);
+  runFind();
+};
+
+$("#replaceAll").onclick = () => {
+  if (!editor || !findMatches.length) return;
+  const rep = $("#replaceInput").value;
+  editor.executeEdits("replaceAll", findMatches.map(m => ({ range: m.range, text: rep })));
+  runFind();
+};
+
+const EDITOR_COMMANDS = [
+  { ico: "💾", label: "حفظ الملف الحالي", key: "Ctrl+S", run: () => saveCurrentEditorFile(false) },
+  { ico: "🔍", label: "بحث واستبدال", key: "Ctrl+F", run: openFindBar },
+  { ico: "📁", label: "فتح مستكشف الملفات", key: "Ctrl+B", run: () => openDrawer("#explorer") },
+  { ico: "🧭", label: "فتح بنية الكود", run: () => { updateOutline(); openDrawer("#outline"); } },
+  { ico: "🏠", label: "العودة إلى المنصة والكونسول", run: () => { saveCurrentEditorFile(true); navigatePortal(platform.activeSection || "home"); } }
+];
+
+let cmdSel = 0;
+function openCmdCenter() {
+  closeAllDrawers();
+  $("#cmdCenter").classList.add("show");
+  $("#overlay").classList.add("show");
+  $("#cmdInput").value = "";
+  cmdSel = 0;
+  renderCmdList("");
+  setTimeout(() => $("#cmdInput").focus(), 60);
+}
+
+function renderCmdList(query) {
+  const q = (query || "").trim().toLowerCase();
+  const matches = EDITOR_COMMANDS.filter(c => !q || c.label.toLowerCase().includes(q));
+  const listEl = $("#cmdList");
+  if (!matches.length) {
+    listEl.innerHTML = `<div class="cmdEmpty">لا توجد نتائج مطابقة</div>`;
+    return;
+  }
+  listEl.innerHTML = matches.map((c, i) =>
+    `<div class="cmdItem ${i === cmdSel ? "sel" : ""}" data-idx="${i}"><span class="num">${i + 1}</span><span>${c.ico} ${escapeHtml(c.label)}</span>${c.key ? `<span class="key">${escapeHtml(c.key)}</span>` : ""}</div>`
+  ).join("");
+  listEl.querySelectorAll(".cmdItem").forEach((el, i) => {
+    el.onclick = () => {
+      closeAllDrawers();
+      matches[i].run();
+    };
+  });
+}
+$("#cmdInput").oninput = e => { cmdSel = 0; renderCmdList(e.target.value); };
+
+$("#moreBtn").onclick = () => {
+  openSheet("خيارات المحرر", [
+    { ico: "💾", text: "حفظ الملف", onClick: () => saveCurrentEditorFile(false) },
+    { ico: "⚡", text: "مركز الأوامر السريع", onClick: openCmdCenter },
+    { ico: "🔍", text: "بحث واستبدال", onClick: openFindBar },
+    { sep: true },
+    { ico: "🏠", text: "العودة للوحة التحكم", onClick: () => { saveCurrentEditorFile(true); navigatePortal(platform.activeSection || "home"); } }
+  ]);
+};
+
+function initMonacoInstance() {
+  if (!window.require || editor) return;
+  window.require.config({ paths: { vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs" } });
+  window.require(["vs/editor/editor.main"], () => {
+    monacoReady = true;
+    const container = $("#editor");
+    if (!container) return;
+    editor = monaco.editor.create(container, {
+      value: edFiles[activeTab] || "",
+      language: guessLang(activeTab),
+      theme: prefs.theme,
+      fontSize: prefs.fontSize,
+      tabSize: prefs.tabSize,
+      wordWrap: prefs.wordWrap,
+      minimap: { enabled: prefs.minimap },
+      lineNumbers: prefs.lineNumbers,
+      automaticLayout: true,
+      scrollBeyondLastLine: false
+    });
+    editor.onDidChangeCursorPosition(updateStatus);
+    editor.onDidChangeModelContent(() => {
+      if (activeTab) {
+        dirtyTabs.add(activeTab);
+        renderTabs();
+        updateTitle();
+        if (prefs.autoSave) saveCurrentEditorFile(true);
+      }
+    });
+    openFileInEditor(activeTab);
+  });
+}
+
+/* ==================== الإقلاع التلقائي وتهيئة الجلسة ==================== */
+(async function bootPlatform() {
+  applyDayNightTheme();
+  initMonacoInstance();
+
+  if (location.protocol.startsWith("http")) {
+    try {
+      const me = await apiRequest("/api/current_user", "GET");
+      if (me && me.username) {
+        if (!platform.users[me.username]) {
+          platform.users[me.username] = {
+            username: me.username,
+            email: me.email || `${me.username}@ehabvps.io`,
+            passwordHash: "",
+            role: me.is_admin ? "admin" : "user",
+            plan: me.plan || "free",
+            banned: false,
+            balance: typeof me.balance === "number" ? me.balance : 2.0,
+            extraSlots: me.extraSlots || 0,
+            extraBackups: me.extraBackups || 0,
+            claimsCount: me.claimsCount || 0,
+            proExpires: null,
+            createdAt: new Date().toISOString(),
+            aiProviders: me.aiProviders || { OpenAI: false, Gemini: true, Claude: false, DeepSeek: false },
+            githubConnected: !!me.githubConnected
+          };
+        } else {
+          platform.users[me.username].role = me.is_admin ? "admin" : platform.users[me.username].role;
+          if (typeof me.balance === "number") platform.users[me.username].balance = me.balance;
+        }
+        platform.currentUser = me.username;
+
+        const srvRes = await apiRequest("/api/servers", "GET").catch(() => null);
+        if (srvRes && Array.isArray(srvRes.servers) && srvRes.servers.length) {
+          platform.servers = srvRes.servers.map(s => ({
+            id: s.id,
+            folder: s.folder || s.id,
+            name: s.name || s.folder || s.id,
+            owner: s.owner || me.username,
+            runtime: s.runtime || "python",
+            desc: s.desc || `${s.runtime || "python"} server`,
+            status: s.status || "stopped",
+            bootSeconds: 5,
+            mainFile: s.mainFile || s.startup_file || "main.py",
+            node: s.node || "eu-frankfurt-01.ehabvps.net",
+            sshUser: s.sshUser || s.folder || "root",
+            ramUsed: s.ramUsed || 0,
+            ramLimit: s.ramLimit || 1024,
+            diskUsed: s.diskUsed || 50,
+            diskLimit: s.diskLimit || 1024000,
+            cpuUsed: "2.5%",
+            cpuLimit: "35%",
+            netIn: s.netIn || "1.0 MB",
+            netOut: s.netOut || "2.0 MB",
+            domain: s.domain || `${s.folder || "srv"}.ehabvps.app`,
+            generatedUrl: buildGeneratedUrl(s.folder || s.id),
+            files: s.files || {},
+            logs: s.logs || [],
+            backups: s.backups || []
+          }));
+          if (!platform.selectedServerId || !platform.servers.some(x => x.id === platform.selectedServerId)) {
+            platform.selectedServerId = platform.servers[0].id;
+          }
+        }
+        savePlatform(true);
+        navigatePortal(platform.activeSection || (me.is_admin ? "admin" : "home"));
+        return;
+      }
+    } catch (_) {}
+  }
+
+  if (platform.currentUser && platform.users[platform.currentUser]) {
+    navigatePortal(platform.activeSection || "home");
+  } else {
+    showScreen("#viewLogin");
+  }
+})();
+</script>
+</body>
+</html>
