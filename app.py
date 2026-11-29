@@ -96,8 +96,8 @@ FERNET_KEY_FILE = os.path.join(DATA_DIR, ".fernet.key")
 SINGLETON_LOCK_FILE = os.path.join(DATA_DIR, ".bot_worker.lock")
 
 FIRE_EFFECT_ID = os.environ.get("FIRE_EFFECT_ID") or None
-DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/Aehabbb")
-SUPPORT_CONTACT_TG = os.environ.get("SUPPORT_CONTACT_TG", "https://t.me/Y_20_20")
+DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/PIEX7070BOT")
+SUPPORT_CONTACT_TG = os.environ.get("SUPPORT_CONTACT_TG", "https://t.me/PIEX7070BOT")
 SUPPORT_EMAIL_INTERNAL = os.environ.get("SUPPORT_EMAIL_INTERNAL", "nashmanaidros@gmail.com")
 
 KEEPALIVE_INTERVAL = max(60, int(os.environ.get("KEEPALIVE_INTERVAL", "240")))
@@ -149,17 +149,20 @@ _fernet = _load_fernet()
 # ==============================================================================
 # 2. إعدادات الأدمن الموحدة ومعرف البوت و Flask و SQLAlchemy و Telegram Bot
 # ==============================================================================
-ADMIN_ID = int(os.environ.get("ADMIN_ID", "5603553783"))
+ADMIN_ID = int(os.environ.get("ADMIN_ID", "1002670694"))
 TELEGRAM_CHAT_ID = str(ADMIN_ID)
 ADMIN_USERNAME = str(ADMIN_ID)
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_TOKEN = os.environ.get(
+    "TELEGRAM_TOKEN",
+    "8713349409:AAFXfTdvpowjRGj8z9QfrZcHjh3vC97xfzE",
+).strip()
 if not TELEGRAM_TOKEN:
     logger.warning("TELEGRAM_TOKEN is not set in environment variables; bot polling will remain idle until configured.")
 BOT_TOKEN = TELEGRAM_TOKEN
 API_URL = os.environ.get("API_URL", f"https://api.telegram.org/bot{BOT_TOKEN}/")
 
-BOT_USERNAME = os.environ.get("BOT_USERNAME", "@Y_20_20").strip()
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "@PIEX7070BOT").strip()
 if not BOT_USERNAME.startswith("@"):
     BOT_USERNAME = f"@{BOT_USERNAME}"
 
@@ -169,7 +172,7 @@ ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD_RAW)
 
 PUBLIC_BASE_URL = os.environ.get(
     "PUBLIC_BASE_URL",
-    os.environ.get("RENDER_EXTERNAL_URL", "http://localhost:10000"),
+    os.environ.get("RENDER_EXTERNAL_URL", "https://eh-ab-30.onrender.com"),
 ).rstrip("/")
 
 TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "false").lower() == "true"
