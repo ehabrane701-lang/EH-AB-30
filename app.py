@@ -169,7 +169,7 @@ ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD_RAW)
 
 PUBLIC_BASE_URL = os.environ.get(
     "PUBLIC_BASE_URL",
-    os.environ.get("RENDER_EXTERNAL_URL", "https://eh-ab-30.onrender.com),
+    os.environ.get("RENDER_EXTERNAL_URL", "https://eh-ab-30.onrender.com"),
 ).rstrip("/")
 
 TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "false").lower() == "true"
