@@ -153,7 +153,7 @@ ADMIN_ID = int(os.environ.get("ADMIN_ID", "5603553783"))
 TELEGRAM_CHAT_ID = str(ADMIN_ID)
 ADMIN_USERNAME = str(ADMIN_ID)
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "8713349409:AAFMTLJQ-93Y9DoniyzcbLjzMhyWbnS_tZI").strip()
 if not TELEGRAM_TOKEN:
     logger.warning("TELEGRAM_TOKEN is not set in environment variables; bot polling will remain idle until configured.")
 BOT_TOKEN = TELEGRAM_TOKEN
