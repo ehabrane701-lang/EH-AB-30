@@ -96,7 +96,7 @@ FERNET_KEY_FILE = os.path.join(DATA_DIR, ".fernet.key")
 SINGLETON_LOCK_FILE = os.path.join(DATA_DIR, ".bot_worker.lock")
 
 FIRE_EFFECT_ID = os.environ.get("FIRE_EFFECT_ID") or None
-DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/Y_20_20")
+DEV_TELEGRAM = os.environ.get("DEV_TELEGRAM", "https://t.me/Aehabbb")
 SUPPORT_CONTACT_TG = os.environ.get("SUPPORT_CONTACT_TG", "https://t.me/Y_20_20")
 SUPPORT_EMAIL_INTERNAL = os.environ.get("SUPPORT_EMAIL_INTERNAL", "nashmanaidros@gmail.com")
 
@@ -149,17 +149,17 @@ _fernet = _load_fernet()
 # ==============================================================================
 # 2. إعدادات الأدمن الموحدة ومعرف البوت و Flask و SQLAlchemy و Telegram Bot
 # ==============================================================================
-ADMIN_ID = int(os.environ.get("ADMIN_ID", "1002670694"))
+ADMIN_ID = int(os.environ.get("ADMIN_ID", "5603553783"))
 TELEGRAM_CHAT_ID = str(ADMIN_ID)
 ADMIN_USERNAME = str(ADMIN_ID)
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "8713349409:AAFXfTdvpowjRGj8z9QfrZcHjh3vC97xfzE").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 if not TELEGRAM_TOKEN:
     logger.warning("TELEGRAM_TOKEN is not set in environment variables; bot polling will remain idle until configured.")
 BOT_TOKEN = TELEGRAM_TOKEN
 API_URL = os.environ.get("API_URL", f"https://api.telegram.org/bot{BOT_TOKEN}/")
 
-BOT_USERNAME = os.environ.get("BOT_USERNAME", "@PIEX7070BOT").strip()
+BOT_USERNAME = os.environ.get("BOT_USERNAME", "@Y_20_20").strip()
 if not BOT_USERNAME.startswith("@"):
     BOT_USERNAME = f"@{BOT_USERNAME}"
 
@@ -169,12 +169,12 @@ ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD_RAW)
 
 PUBLIC_BASE_URL = os.environ.get(
     "PUBLIC_BASE_URL",
-    os.environ.get("RENDER_EXTERNAL_URL", "https://eh-ab-30.onrender.com"),
+    os.environ.get("RENDER_EXTERNAL_URL", "http://localhost:10000"),
 ).rstrip("/")
 
 TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "false").lower() == "true"
 
-_env_admins = [x.strip() for x in os.environ.get("BOT_ADMIN_IDS", "1002670694").split(",") if x.strip()]
+_env_admins = [x.strip() for x in os.environ.get("BOT_ADMIN_IDS", "").split(",") if x.strip()]
 BOT_ADMIN_IDS = {str(ADMIN_ID), ADMIN_USERNAME, *_env_admins}
 
 app = Flask(__name__, static_folder=None)
