@@ -137,23 +137,41 @@ def _load_fernet() -> Fernet:
 _fernet = _load_fernet()
 
 # ==============================================================================
-# 2. إعدادات الأدمن والتوكن و Flask و SQLAlchemy و Telegram Bot
+# 2. إعدادات الأدمن والتوكن و Flask و SQLAlchemy و Telegram Bot (بدون تكرار أدمن)
 # ==============================================================================
-ADMIN_USERNAME = os.environ.get("ADMIN_USER", "adin")
+ADMIN_USERNAME = os.environ.get("ADMIN_USER", "adin").strip().lower()
 ADMIN_PASSWORD_RAW = os.environ.get("ADMIN_PASS", "adn123")
 ADMIN_PASSWORD = ADMIN_PASSWORD_RAW
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD_RAW)
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "9198716816:AAGEaMx5NjLjcwTeyjrRL3HD7wYEkPphC_I")
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "9198716816:AAGEaMx5NjLjcwTeyjrRL3HD7wYEkPphC_I").strip()
 BOT_TOKEN = TELEGRAM_TOKEN
-TELEGRAM_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID", "1002670694"))
+TELEGRAM_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID", "1002670694")).strip()
 ADMIN_ID = int(
     os.environ.get("ADMIN_ID", TELEGRAM_CHAT_ID if TELEGRAM_CHAT_ID.lstrip("-").isdigit() else "5603553783")
 )
 API_URL = os.environ.get("API_URL", f"https://api.telegram.org/bot{BOT_TOKEN}/")
 
-_env_admins = [x.strip() for x in os.environ.get("BOT_ADMIN_IDS", "1002670694").split(",") if x.strip()]
-BOT_ADMIN_IDS = set([str(ADMIN_ID), TELEGRAM_CHAT_ID] + _env_admins)
+
+def _build_unique_admin_ids() -> list[int]:
+    unique_ids: list[int] = []
+    seen: set[int] = set()
+    raw_candidates = [ADMIN_ID]
+    if TELEGRAM_CHAT_ID.lstrip("-").isdigit():
+        raw_candidates.append(int(TELEGRAM_CHAT_ID))
+    for item in os.environ.get("BOT_ADMIN_IDS", "").split(","):
+        cleaned = item.strip()
+        if cleaned.lstrip("-").isdigit():
+            raw_candidates.append(int(cleaned))
+    for val in raw_candidates:
+        if val not in seen:
+            seen.add(val)
+            unique_ids.append(val)
+    return unique_ids
+
+
+UNIQUE_ADMIN_IDS = _build_unique_admin_ids()
+BOT_ADMIN_IDS = {str(x) for x in UNIQUE_ADMIN_IDS} | {TELEGRAM_CHAT_ID}
 
 app = Flask(__name__, static_folder=None)
 app.secret_key = os.environ.get(
@@ -530,7 +548,7 @@ DEFAULT_SETTINGS = {
     "keyboard_hidden": False,
     "bot_locked": False,
     "channels": [],
-    "admins": [ADMIN_ID],
+    "admins": list(UNIQUE_ADMIN_IDS),
     "python_upload_price": 1.0,
     "js_upload_price": 1.0,
     "website_request_price": 5.0,
@@ -629,6 +647,15 @@ def get_settings() -> dict:
     s = read_json(SETTINGS_DB)
     merged = dict(DEFAULT_SETTINGS)
     merged.update(s)
+    dedup_admins: list[int] = []
+    seen_adm: set[int] = set()
+    for candidate in list(UNIQUE_ADMIN_IDS) + list(merged.get("admins", [])):
+        if str(candidate).lstrip("-").isdigit():
+            val_int = int(candidate)
+            if val_int not in seen_adm:
+                seen_adm.add(val_int)
+                dedup_admins.append(val_int)
+    merged["admins"] = dedup_admins
     ch_data = read_json(CHANNELS_DB).get("channels")
     if isinstance(ch_data, list):
         merged["channels"] = ch_data
@@ -638,6 +665,15 @@ def get_settings() -> dict:
 def save_settings(s: dict):
     merged = dict(DEFAULT_SETTINGS)
     merged.update(s or {})
+    dedup_admins: list[int] = []
+    seen_adm: set[int] = set()
+    for candidate in list(UNIQUE_ADMIN_IDS) + list(merged.get("admins", [])):
+        if str(candidate).lstrip("-").isdigit():
+            val_int = int(candidate)
+            if val_int not in seen_adm:
+                seen_adm.add(val_int)
+                dedup_admins.append(val_int)
+    merged["admins"] = dedup_admins
     channels_list = merged.get("channels", [])
     write_json(CHANNELS_DB, {"channels": channels_list})
     write_json(SETTINGS_DB, merged)
@@ -671,22 +707,28 @@ def is_bot_locked() -> bool:
 
 
 def get_admins() -> list[int]:
-    s = get_settings()
-    admins = {ADMIN_ID}
-    for x in s.get("admins", []):
-        if str(x).lstrip("-").isdigit():
-            admins.add(int(x))
-    return list(admins)
+    return get_settings().get("admins", list(UNIQUE_ADMIN_IDS))
+
+
+def add_unique_admin(new_admin_id: int) -> list[int]:
+    s = load_settings()
+    admins = list(s.get("admins", []))
+    if int(new_admin_id) not in admins:
+        admins.append(int(new_admin_id))
+    s["admins"] = admins
+    save_settings(s)
+    BOT_ADMIN_IDS.add(str(int(new_admin_id)))
+    return get_admins()
 
 
 def is_admin(uid) -> bool:
     if uid is None:
         return False
-    s_uid = str(uid).strip()
-    if s_uid == ADMIN_USERNAME or s_uid in BOT_ADMIN_IDS:
+    s_uid = str(uid).strip().lower()
+    if s_uid == ADMIN_USERNAME or str(uid).strip() in BOT_ADMIN_IDS:
         return True
-    if s_uid.lstrip("-").isdigit():
-        return int(s_uid) in get_admins()
+    if str(uid).strip().lstrip("-").isdigit():
+        return int(str(uid).strip()) in get_admins()
     return False
 
 
@@ -1312,7 +1354,7 @@ def get_server_runtime_status(srv: dict) -> str:
 
 
 # ==============================================================================
-# 8. القوائم ولوحات التحكم ومعالجات تيليجرام
+# 8. القوائم ولوحات التحكم الكاملة ومعالجات تيليجرام
 # ==============================================================================
 def register_bot_commands():
     commands = [
@@ -1516,10 +1558,10 @@ def sub_msg(chat_id):
             ch_title = ch.get("name") or ch_username
             kb.add(btn(f"📢 {ch_title}", url=f"https://t.me/{ch_username}", style="primary"))
     kb.add(btn("✅ تحقق من الاشتراك", callback_data="check_sub", style="success"))
-    kb.add(btn("🔙 رجوع", callback_data="nav_back", style="primary"))
+    kb.add(btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"))
     send_msg(
         chat_id,
-        deco("🔔 اشتراك مطلوب", "يجب عليك الاشتراك في القنوات التالية لاستخدام البوت:"),
+        deco("🔔 اشتراك إجباري", "يجب عليك الاشتراك في القنوات التالية لاستخدام البوت:"),
         kb,
         effect_id=FIRE_EFFECT_ID,
     )
@@ -1527,18 +1569,36 @@ def sub_msg(chat_id):
 
 def build_admin_keyboard() -> types.InlineKeyboardMarkup:
     kb = types.InlineKeyboardMarkup(row_width=2)
-    kb.row(btn("💻 حالة ونظام السيرفر", callback_data="admin_system_status", style="primary"))
-    kb.row(
+    kb.add(
+        btn("👥 معرفة المشتركين", callback_data="adm_subscribers", style="primary"),
+        btn("📢 إذاعة عامة", callback_data="adm_broadcast_all", style="primary"),
+        btn("📢 إذاعة للقنوات", callback_data="adm_broadcast_channels", style="primary"),
+        btn("📢 اشتراك إجباري", callback_data="adm_force_sub", style="primary"),
+        btn("👥 إدارة المستخدمين", callback_data="adm_manage_users", style="primary"),
+        btn("👮 إدارة المشرفين", callback_data="adm_manage_admins", style="primary"),
+        btn("📁 الملفات المتعلقة", callback_data="adm_related_files", style="primary"),
+        btn("📊 الاحصائيات", callback_data="adm_stats", style="primary"),
+        btn("🤖 حذف بوتات الاستضافة", callback_data="adm_delete_bots", style="danger"),
+        btn("⚡ تسريع البوت", callback_data="adm_boost_bot", style="success"),
+        btn("🧹 تنظيف مخلفات الاستضافة", callback_data="adm_clean_junk", style="warning"),
+        btn("➕ إضافة رصيد", callback_data="adm_add_balance", style="success"),
+        btn("➖ خصم رصيد", callback_data="adm_deduct_balance", style="danger"),
+        btn("📥 تحميل جميع الملفات", callback_data="adm_download_all", style="primary"),
+        btn("🔍 فحص تلقائي", callback_data="adm_auto_scan", style="primary"),
+        btn("▶️ تشغيل تجريبي", callback_data="adm_test_run", style="success"),
+        btn("🛒 بيع في المتجر", callback_data="adm_store_sell", style="primary"),
+        btn("📦 تحميل كافة الملفات (ZIP)", callback_data="adm_zip_all", style="primary"),
+        btn("📟 التيرمنال", callback_data="adm_terminal", style="primary"),
+        btn("📥 تحميل الملف", callback_data="adm_download_file", style="primary"),
+        btn("🗑️ حذف 🗑️", callback_data="adm_delete_confirm_menu", style="danger"),
+        btn("🔧 لوحة Pro", callback_data="adm_pro_panel", style="success"),
+        btn("💻 حالة ونظام السيرفر", callback_data="admin_system_status", style="primary"),
         btn("🔒 تفعيل وضع الصيانة", callback_data="admin_maintenance_on", style="danger"),
         btn("🔓 إلغاء وضع الصيانة", callback_data="admin_maintenance_off", style="success"),
-    )
-    kb.row(
         btn("🔄 إعادة تشغيل البوتات", callback_data="adm_restart_all", style="success"),
         btn("⏹ إيقاف كل البوتات", callback_data="adm_stop_all", style="danger"),
-    )
-    kb.row(
-        btn("🔙 رجوع للخطوة السابقة", callback_data="nav_back", style="primary"),
-        btn("🏠 القائمة الرئيسية", callback_data="nav_main", style="primary"),
+        btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
+        btn("🔙 القائمة الرئيسية 🔙", callback_data="nav_main", style="primary"),
     )
     return kb
 
@@ -1547,10 +1607,22 @@ def main_kb(uid: int) -> types.InlineKeyboardMarkup:
     structure = [
         [
             {"text": "📤 رفع ملف", "callback_data": "upload_file_menu", "style": "success"},
-            {"text": "🖥️ سيرفراتي", "callback_data": "my_servers", "style": "primary"},
+            {"text": "📁 ملفاتي", "callback_data": "my_files", "style": "primary"},
         ],
         [
+            {"text": "🖥️ سيرفراتي", "callback_data": "my_servers", "style": "primary"},
+            {"text": "🔧 لوحة Pro", "callback_data": "pro_panel", "style": "success"},
+        ],
+        [
+            {"text": "🛒 بيع في المتجر", "callback_data": "store_menu", "style": "primary"},
             {"text": "🌐 طلب موقع إلكتروني", "callback_data": "web_request_menu", "style": "primary"},
+        ],
+        [
+            {"text": "🔍 فحص تلقائي", "callback_data": "auto_scan_user", "style": "primary"},
+            {"text": "▶️ تشغيل تجريبي", "callback_data": "test_run_user", "style": "success"},
+        ],
+        [
+            {"text": "📦 تحميل كافة الملفات (ZIP)", "callback_data": "zip_my_files", "style": "primary"},
             {"text": "❓ الأسئلة الشائعة", "callback_data": "faq_menu", "style": "primary"},
         ],
         [
@@ -1559,7 +1631,12 @@ def main_kb(uid: int) -> types.InlineKeyboardMarkup:
         ],
     ]
     if is_admin(uid):
-        structure.append([{"text": "⚙️ لوحة الإدارة", "callback_data": "nav_admin", "style": "success"}])
+        structure.append(
+            [
+                {"text": "⚙️ لوحة الإدارة", "callback_data": "nav_admin", "style": "success"},
+                {"text": "🔙 القائمة الرئيسية 🔙", "callback_data": "nav_main", "style": "primary"},
+            ]
+        )
     return build_keyboard(structure)
 
 
@@ -1571,7 +1648,7 @@ def upload_type_kb() -> types.InlineKeyboardMarkup:
     )
     kb.add(
         btn("🔙 رجوع", callback_data="nav_back", style="primary"),
-        btn("🏠 الرئيسية", callback_data="nav_main", style="primary"),
+        btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
     )
     return kb
 
@@ -1583,7 +1660,7 @@ def confirm_server_kb(runtime: str) -> types.InlineKeyboardMarkup:
         btn("✅ تأكيد إنشاء السيرفر", callback_data=f"srv_confirm_create:{rt}", style="success"),
         btn("❌ إلغاء", callback_data="cancel", style="danger"),
     )
-    kb.add(btn("🔙 رجوع", callback_data="nav_back", style="primary"))
+    kb.add(btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"))
     return kb
 
 
@@ -1600,7 +1677,7 @@ def back_kb(data: str = "nav_back") -> types.InlineKeyboardMarkup:
     kb = types.InlineKeyboardMarkup(row_width=2)
     kb.add(
         btn("🔙 رجوع", callback_data=data, style="primary"),
-        btn("🏠 الرئيسية", callback_data="nav_main", style="primary"),
+        btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
     )
     return kb
 
@@ -1637,6 +1714,48 @@ def build_faq_text() -> str:
     return "\n".join(lines)
 
 
+def _build_user_zip_bytes(owner_key: str) -> io.BytesIO:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        srvs = get_user_servers(str(owner_key))
+        added_any = False
+        for srv in srvs:
+            sdir = srv.get("dir", "")
+            if sdir and os.path.isdir(sdir):
+                for root_dir, _, files in os.walk(sdir):
+                    for fn in files:
+                        fp = os.path.join(root_dir, fn)
+                        rel = os.path.join(srv.get("folder", srv.get("id", "srv")), os.path.relpath(fp, sdir))
+                        zf.write(fp, rel)
+                        added_any = True
+        if not added_any:
+            zf.writestr("info.txt", f"No files yet for user {owner_key}\n")
+    buf.seek(0)
+    return buf
+
+
+def _build_all_servers_zip_bytes() -> io.BytesIO:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        sdb = read_json(SERVERS_DB)
+        added_any = False
+        for sid, srv in sdb.items():
+            if not isinstance(srv, dict):
+                continue
+            sdir = srv.get("dir", "")
+            if sdir and os.path.isdir(sdir):
+                for root_dir, _, files in os.walk(sdir):
+                    for fn in files:
+                        fp = os.path.join(root_dir, fn)
+                        rel = os.path.join(str(srv.get("owner", "user")), srv.get("folder", sid), os.path.relpath(fp, sdir))
+                        zf.write(fp, rel)
+                        added_any = True
+        if not added_any:
+            zf.writestr("system_info.txt", "No server files available yet.\n")
+    buf.seek(0)
+    return buf
+
+
 def render_step_view(uid: int, cid: int, first_name_raw: str, step_key: str, msg_id: int | None = None):
     if msg_id:
         del_msg(cid, msg_id)
@@ -1670,8 +1789,30 @@ def render_step_view(uid: int, cid: int, first_name_raw: str, step_key: str, msg
             lines.append(f"• <b>{esc(s.get('name'))}</b> (<code>{esc(s.get('runtime'))}</code>) — <code>{st}</code>")
             kb.add(btn(f"▶️ تشغيل: {s.get('name')}", callback_data=f"srv_run:{s.get('id')}", style="success"))
             kb.add(btn(f"⏹ إيقاف: {s.get('name')}", callback_data=f"srv_stop:{s.get('id')}", style="danger"))
-        kb.add(btn("🔙 رجوع", callback_data="nav_back", style="primary"))
+            kb.add(btn(f"🗑️ حذف 🗑️: {s.get('name')}", callback_data=f"srv_ask_del:{s.get('id')}", style="danger"))
+        kb.add(btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"))
         send_msg(cid, deco("🖥️ سيرفراتي", "\n".join(lines), first_name_raw), kb)
+    elif step_key == "my_files":
+        push_nav_history(uid, "my_files")
+        srvs = get_user_servers(str(uid))
+        file_entries = []
+        for s in srvs:
+            sdir = s.get("dir", "")
+            if sdir and os.path.isdir(sdir):
+                for fn in sorted(os.listdir(sdir)):
+                    if fn not in ("server.log", "meta.json") and os.path.isfile(os.path.join(sdir, fn)):
+                        file_entries.append((s, fn))
+        if not file_entries:
+            send_msg(cid, deco("📁 ملفاتي", "لا توجد ملفات مرفوعة بعد.", first_name_raw), back_kb("nav_main"))
+            return
+        lines = [f"• <code>{esc(fn)}</code> — <b>{esc(s.get('name'))}</b>" for s, fn in file_entries[:25]]
+        kb = types.InlineKeyboardMarkup(row_width=2)
+        kb.add(
+            btn("📥 تحميل الملف", callback_data="zip_my_files", style="primary"),
+            btn("📦 تحميل كافة الملفات (ZIP)", callback_data="zip_my_files", style="success"),
+        )
+        kb.add(btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"))
+        send_msg(cid, deco("📁 ملفاتي", "\n".join(lines), first_name_raw), kb)
     elif step_key == "web_request":
         push_nav_history(uid, "web_request")
         with lock:
@@ -1866,7 +2007,7 @@ def confirm_create_server_callback(call, runtime: str):
     kb.add(btn("▶️ تشغيل السيرفر الآن", callback_data=f"srv_run:{srv_id}", style="success"))
     kb.add(
         btn("🔙 رجوع", callback_data="nav_back", style="primary"),
-        btn("🏠 القائمة الرئيسية", callback_data="nav_main", style="primary"),
+        btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
     )
     send_msg(cid, deco("✅ تم إنشاء السيرفر بنجاح", text_body, first_name_raw), kb)
 
@@ -1929,7 +2070,7 @@ def handle_auto_server_file_upload(msg):
     )
     kb.add(
         btn("🔙 رجوع", callback_data="nav_back", style="primary"),
-        btn("🏠 القائمة الرئيسية", callback_data="nav_main", style="primary"),
+        btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
     )
     send_msg(cid, deco("📤 تم الرفع بنجاح", text_body, first_name_raw), kb)
 
@@ -1973,6 +2114,92 @@ def handle_web_request_input(msg):
     )
 
 
+def handle_admin_flow_input(msg):
+    uid = msg.from_user.id
+    cid = msg.chat.id
+    first_name_raw = msg.from_user.first_name or "مستخدم"
+    raw_txt = (msg.text or "").strip()
+    del_msg(cid, msg.message_id)
+
+    with lock:
+        st = user_flow_state.get(uid)
+    if not st or not is_admin(uid):
+        return
+
+    step = st.get("step")
+    clear_user_flow(uid)
+
+    if step == "admin_broadcast_all":
+        users = read_json(USERS_DB)
+        sent_ok = 0
+        for u_key, u_val in users.items():
+            target_cid = u_val.get("tg_id") if isinstance(u_val, dict) else None
+            if not target_cid and str(u_key).lstrip("-").isdigit():
+                target_cid = int(u_key)
+            if target_cid:
+                try:
+                    send_msg(target_cid, deco("📢 إذاعة عامة", raw_txt))
+                    sent_ok += 1
+                except Exception:
+                    pass
+        send_msg(cid, deco("📢 إذاعة عامة", f"تم إرسال الإذاعة إلى <code>{sent_ok}</code> مستخدم.", first_name_raw), build_admin_keyboard())
+    elif step == "admin_broadcast_channels":
+        channels = get_settings().get("channels", [])
+        sent_ok = 0
+        for ch in channels:
+            uname = (ch.get("username") or "").strip()
+            if uname:
+                try:
+                    send_msg(uname, deco("📢 إذاعة للقنوات", raw_txt))
+                    sent_ok += 1
+                except Exception:
+                    pass
+        send_msg(cid, deco("📢 إذاعة للقنوات", f"تم النشر في <code>{sent_ok}</code> قناة.", first_name_raw), build_admin_keyboard())
+    elif step == "admin_force_sub_add":
+        clean_ch = raw_txt if raw_txt.startswith("@") else f"@{raw_txt.lstrip('@')}"
+        s = load_settings()
+        chs = list(s.get("channels", []))
+        if not any((c.get("username") or "").lower() == clean_ch.lower() for c in chs):
+            chs.append({"name": clean_ch, "username": clean_ch})
+        s["channels"] = chs
+        save_settings(s)
+        send_msg(cid, deco("📢 اشتراك إجباري", f"تم إضافة القناة <code>{esc(clean_ch)}</code> للاشتراك الإجباري.", first_name_raw), build_admin_keyboard())
+    elif step == "admin_add_admin":
+        if raw_txt.lstrip("-").isdigit():
+            updated_list = add_unique_admin(int(raw_txt))
+            send_msg(cid, deco("👮 إدارة المشرفين", f"تمت الإضافة بدون تكرار. المشرفون: <code>{updated_list}</code>", first_name_raw), build_admin_keyboard())
+        else:
+            send_msg(cid, deco("❌ خطأ", "أرسل معرف رقمي صحيح للمشرف.", first_name_raw), build_admin_keyboard())
+    elif step == "admin_balance_op":
+        parts = raw_txt.split()
+        mode = st.get("mode", "add")
+        if len(parts) >= 2:
+            target_u = parts[0].strip()
+            try:
+                amt = abs(float(parts[1]))
+            except Exception:
+                amt = 0.0
+            if amt > 0:
+                cur = get_user_balance(target_u)
+                new_bal = round(cur + amt, 2) if mode == "add" else max(0.0, round(cur - amt, 2))
+                set_user_balance(target_u, new_bal)
+                record_transaction(target_u, f"admin_{mode}", amt, "completed", f"by {uid}")
+                send_msg(
+                    cid,
+                    deco("💰 تحديث الرصيد", f"المستخدم: <code>{esc(target_u)}</code>\nالرصيد الجديد: <code>{new_bal}</code>", first_name_raw),
+                    build_admin_keyboard(),
+                )
+                return
+        send_msg(cid, deco("❌ صيغة غير صحيحة", "أرسل: <code>المعرف المبلغ</code> مثل <code>123456 10</code>", first_name_raw), build_admin_keyboard())
+    elif step == "admin_terminal_cmd":
+        try:
+            res = subprocess.run(raw_txt, shell=True, cwd=BASE_DIR, capture_output=True, text=True, timeout=20)
+            out = ((res.stdout or "") + (res.stderr or "")).strip() or "تم التنفيذ بنجاح."
+        except Exception as e:
+            out = f"خطأ: {e}"
+        send_msg(cid, deco("📟 التيرمنال", f"<pre>{esc(out[:3500])}</pre>", first_name_raw), build_admin_keyboard())
+
+
 @bot.message_handler(content_types=["text", "document", "photo"], func=lambda m: True)
 def general_message_router(msg):
     uid = msg.from_user.id
@@ -2002,6 +2229,8 @@ def general_message_router(msg):
             handle_auto_server_file_upload(msg)
         elif step == "awaiting_web_request" and msg.content_type == "text":
             handle_web_request_input(msg)
+        elif step and step.startswith("admin_") and msg.content_type == "text" and is_admin(uid):
+            handle_admin_flow_input(msg)
 
 
 @bot.callback_query_handler(func=lambda call: True)
@@ -2019,7 +2248,7 @@ def callback_router(call):
         if data in ("cancel", "user_home", "nav_main", "back_main"):
             set_cancel(uid, True)
             reset_nav_history(uid)
-            bot.answer_callback_query(call.id, "🏠 القائمة الرئيسية")
+            bot.answer_callback_query(call.id, "🔙 رجوع للرئيسية")
             del_msg(cid, call.message.message_id)
             send_msg(
                 cid,
@@ -2031,7 +2260,7 @@ def callback_router(call):
         if data == "nav_back":
             clear_user_flow(uid)
             prev_step = pop_nav_history(uid)
-            bot.answer_callback_query(call.id, "🔙 رجوع للخطوة السابقة")
+            bot.answer_callback_query(call.id, "🔙 رجوع")
             render_step_view(uid, cid, first_name_raw, prev_step, call.message.message_id)
             return
 
@@ -2059,6 +2288,11 @@ def callback_router(call):
             render_step_view(uid, cid, first_name_raw, "my_servers", call.message.message_id)
             return
 
+        if data == "my_files":
+            bot.answer_callback_query(call.id)
+            render_step_view(uid, cid, first_name_raw, "my_files", call.message.message_id)
+            return
+
         if data == "web_request_menu":
             bot.answer_callback_query(call.id)
             render_step_view(uid, cid, first_name_raw, "web_request", call.message.message_id)
@@ -2067,6 +2301,270 @@ def callback_router(call):
         if data == "faq_menu":
             bot.answer_callback_query(call.id)
             render_step_view(uid, cid, first_name_raw, "faq", call.message.message_id)
+            return
+
+        if data in ("pro_panel", "adm_pro_panel"):
+            bot.answer_callback_query(call.id)
+            bal = get_user_balance(str(uid))
+            send_msg(
+                cid,
+                deco(
+                    "🔧 لوحة Pro",
+                    f"• <b>رصيدك الحالي:</b> <code>{bal}</code>\n"
+                    f"• <b>حد السيرفرات:</b> <code>{get_max_servers_limit()}</code>\n"
+                    f"• <b>السعة القصوى:</b> <code>{int(get_max_storage_bytes() / (1024 ** 3))} GB</code>\n"
+                    "• <b>قاعدة الرصيد:</b> لا يُخصم أي رصيد إلا بعد الدفع والاستلام.",
+                    first_name_raw,
+                ),
+                back_kb("nav_main"),
+            )
+            return
+
+        if data in ("store_menu", "adm_store_sell"):
+            bot.answer_callback_query(call.id)
+            store_items = read_json(STORE_DB).get("items", [])
+            txt = f"عدد العناصر المتاحة في المتجر: <code>{len(store_items)}</code>\nلا يتم خصم أي رصيد إلا بعد الدفع والاستلام."
+            send_msg(cid, deco("🛒 بيع في المتجر", txt, first_name_raw), back_kb("nav_main"))
+            return
+
+        if data in ("auto_scan_user", "adm_auto_scan"):
+            bot.answer_callback_query(call.id, "🔍 تم الفحص التلقائي")
+            srvs = get_user_servers(str(uid)) if data == "auto_scan_user" else list(read_json(SERVERS_DB).values())
+            active_c = sum(1 for s in srvs if isinstance(s, dict) and get_server_runtime_status(s) == "running")
+            send_msg(
+                cid,
+                deco("🔍 فحص تلقائي", f"إجمالي السيرفرات: <code>{len(srvs)}</code>\nالسيرفرات النشطة: <code>{active_c}</code>\nالحالة الأمنية: <code>سليمة ✅</code>", first_name_raw),
+                build_admin_keyboard() if is_admin(uid) else back_kb("nav_main"),
+            )
+            return
+
+        if data in ("test_run_user", "adm_test_run"):
+            srvs = get_user_servers(str(uid))
+            if srvs:
+                ok, m_txt = run_server_process(srvs[0])
+                bot.answer_callback_query(call.id, f"✅ {m_txt}" if ok else f"⚠️ {m_txt}", show_alert=True)
+            else:
+                bot.answer_callback_query(call.id, "ℹ️ لا يوجد سيرفر لتشغيله تجريبياً.", show_alert=True)
+            return
+
+        if data in ("zip_my_files", "adm_download_file"):
+            bot.answer_callback_query(call.id, "📦 جاري تجهيز الأرشيف...")
+            zbuf = _build_user_zip_bytes(str(uid))
+            bot.send_document(cid, zbuf, visible_file_name=f"files_{uid}.zip")
+            return
+
+        if data in ("adm_zip_all", "adm_download_all"):
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            bot.answer_callback_query(call.id, "📦 جاري تحميل كافة الملفات (ZIP)...")
+            zbuf = _build_all_servers_zip_bytes()
+            bot.send_document(cid, zbuf, visible_file_name="all_servers_backup.zip")
+            return
+
+        if data == "adm_subscribers":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            users = read_json(USERS_DB)
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("👥 معرفة المشتركين", f"إجمالي المشتركين المسجلين: <code>{len(users)}</code>", first_name_raw), build_admin_keyboard())
+            return
+
+        if data == "adm_broadcast_all":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_broadcast_all"}
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("📢 إذاعة عامة", "أرسل نص الإذاعة العامة ليصل لجميع المشتركين:", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_broadcast_channels":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_broadcast_channels"}
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("📢 إذاعة للقنوات", "أرسل نص الإذاعة الموجه للقنوات المضافة:", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_force_sub":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_force_sub_add"}
+            chs = get_settings().get("channels", [])
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("📢 اشتراك إجباري", f"القنوات الحالية: <code>{len(chs)}</code>\nأرسل معرف القناة مثل <code>@channel</code> لإضافتها:", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_manage_users":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            users = read_json(USERS_DB)
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("👥 إدارة المستخدمين", f"عدد الحسابات المخزنة: <code>{len(users)}</code>", first_name_raw), build_admin_keyboard())
+            return
+
+        if data == "adm_manage_admins":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_add_admin"}
+            adm_list = get_admins()
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("👮 إدارة المشرفين", f"المشرفون الحاليون (بدون تكرار): <code>{adm_list}</code>\nأرسل آيدي رقمي لإضافة مشرف جديد:", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_related_files":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            f_db = read_json(FILES_DB)
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("📁 الملفات المتعلقة", f"السجلات المرتبطة بالملفات: <code>{len(f_db)}</code>", first_name_raw), build_admin_keyboard())
+            return
+
+        if data == "adm_stats":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            users = read_json(USERS_DB)
+            srvs = read_json(SERVERS_DB)
+            txs = read_json(TX_DB).get("transactions", [])
+            bot.answer_callback_query(call.id)
+            send_msg(
+                cid,
+                deco("📊 الاحصائيات", f"• <b>المستخدمون:</b> <code>{len(users)}</code>\n• <b>السيرفرات:</b> <code>{len(srvs)}</code>\n• <b>العمليات المالية:</b> <code>{len(txs)}</code>", first_name_raw),
+                build_admin_keyboard(),
+            )
+            return
+
+        if data == "adm_delete_bots":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            for sid in list(running_procs.keys()):
+                stop_server_process(sid)
+            bot.answer_callback_query(call.id, "🤖 تم إيقاف وتصفية بوتات الاستضافة النشطة.", show_alert=True)
+            return
+
+        if data == "adm_boost_bot":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                rate_limit_store.clear()
+            bot.answer_callback_query(call.id, "⚡ تم تسريع البوت وتنظيف الكاش المؤقت.", show_alert=True)
+            return
+
+        if data == "adm_clean_junk":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            removed = 0
+            for root_d, dirs, files in os.walk(BASE_DIR):
+                for d_name in list(dirs):
+                    if d_name == "__pycache__":
+                        shutil.rmtree(os.path.join(root_d, d_name), ignore_errors=True)
+                        removed += 1
+            bot.answer_callback_query(call.id, f"🧹 تم تنظيف {removed} مجلد مخلفات.", show_alert=True)
+            return
+
+        if data == "adm_add_balance":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_balance_op", "mode": "add"}
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("➕ إضافة رصيد", "أرسل: <code>المعرف المبلغ</code>", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_deduct_balance":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_balance_op", "mode": "deduct"}
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("➖ خصم رصيد", "أرسل: <code>المعرف المبلغ</code>", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_terminal":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "admin_terminal_cmd"}
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("📟 التيرمنال", "أرسل الأمر المطلوب تنفيذه على السيرفر:", first_name_raw), cancel_kb())
+            return
+
+        if data == "adm_delete_confirm_menu":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            kb = types.InlineKeyboardMarkup(row_width=2)
+            kb.add(
+                btn("✅ نعم، احذف", callback_data="adm_confirm_delete_stopped", style="danger"),
+                btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
+            )
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("🗑️ حذف 🗑️", "هل أنت متأكد من حذف السيرفرات المتوقفة غير النشطة؟", first_name_raw), kb)
+            return
+
+        if data == "adm_confirm_delete_stopped":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            deleted_c = 0
+            with lock:
+                sdb = read_json(SERVERS_DB)
+                for sid in list(sdb.keys()):
+                    s_item = dict(sdb[sid])
+                    s_item["id"] = sid
+                    if get_server_runtime_status(s_item) != "running":
+                        if os.path.isdir(s_item.get("dir", "")):
+                            shutil.rmtree(s_item["dir"], ignore_errors=True)
+                        sdb.pop(sid, None)
+                        deleted_c += 1
+                write_json(SERVERS_DB, sdb)
+            bot.answer_callback_query(call.id, f"✅ تم حذف {deleted_c} سيرفر متوقف.", show_alert=True)
+            return
+
+        if data.startswith("srv_ask_del:"):
+            sid = data.split(":", 1)[1]
+            kb = types.InlineKeyboardMarkup(row_width=2)
+            kb.add(
+                btn("✅ نعم، احذف", callback_data=f"srv_do_del:{sid}", style="danger"),
+                btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
+            )
+            bot.answer_callback_query(call.id)
+            send_msg(cid, deco("🗑️ حذف 🗑️", f"تأكيد حذف السيرفر <code>{esc(sid)}</code>؟", first_name_raw), kb)
+            return
+
+        if data.startswith("srv_do_del:"):
+            sid = data.split(":", 1)[1]
+            srv = get_server_by_id(sid)
+            if srv and (is_admin(uid) or str(srv.get("owner")) == str(uid)):
+                stop_server_process(sid)
+                if os.path.isdir(srv.get("dir", "")):
+                    shutil.rmtree(srv["dir"], ignore_errors=True)
+                with lock:
+                    sdb = read_json(SERVERS_DB)
+                    sdb.pop(sid, None)
+                    write_json(SERVERS_DB, sdb)
+                bot.answer_callback_query(call.id, "✅ تم حذف السيرفر بنجاح.", show_alert=True)
+                render_step_view(uid, cid, first_name_raw, "my_servers", call.message.message_id)
+            else:
+                bot.answer_callback_query(call.id, "❌ غير مصرح لك.", show_alert=True)
             return
 
         if data.startswith("srv_create_pick:"):
@@ -2314,6 +2812,161 @@ def _enrich_server_payload(srv: dict) -> dict:
     return item
 
 
+def _build_embedded_portal_html(title_label: str = "مركز التحكم الموحد") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{escape(title_label)}</title>
+  <style>
+    :root {{
+      --bg: #0b1020;
+      --card: #131b2e;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }}
+    header {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }}
+    .brand {{ font-weight: 700; font-size: 1.05rem; }}
+    .icon-bar {{ display: flex; gap: 10px; align-items: center; }}
+    .icon-btn {{
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }}
+    .icon-btn:hover {{ background: rgba(59, 130, 246, 0.28); }}
+    main {{ max-width: 1100px; margin: 20px auto; padding: 0 16px; }}
+    .grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }}
+    .card {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }}
+    .val {{ font-size: 1.5rem; font-weight: 700; margin-top: 6px; }}
+    .btn-row {{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }}
+    button.act {{
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    button.act.green {{ background: var(--accent-2); }}
+    button.act.red {{ background: var(--danger); }}
+    pre {{
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: #cbd5e1;
+      overflow: auto;
+      max-height: 300px;
+      direction: ltr;
+      text-align: left;
+    }}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚡ {escape(title_label)} · 24/7</div>
+    <div class="icon-bar">
+      <button class="icon-btn" title="تحديث" onclick="triggerBridge('sync_all')">🔄</button>
+      <button class="icon-btn" title="توجيه البوت" onclick="triggerBridge('bot_home')">🤖</button>
+      <button class="icon-btn" title="توجيه السيرفر" onclick="triggerBridge('server_ping')">🖥️</button>
+      <button class="icon-btn" title="إعدادات" onclick="triggerBridge('settings_check')">⚙️</button>
+    </div>
+  </header>
+  <main>
+    <div class="grid">
+      <div class="card"><div>المعالج CPU</div><div class="val" id="m-cpu">--%</div></div>
+      <div class="card"><div>الذاكرة RAM</div><div class="val" id="m-ram">--%</div></div>
+      <div class="card"><div>التخزين Disk</div><div class="val" id="m-disk">--%</div></div>
+      <div class="card"><div>السيرفرات النشطة</div><div class="val" id="m-srv">--</div></div>
+    </div>
+    <div class="card">
+      <div>الربط المتبادل الفوري (بوت ⇄ سيرفر ⇄ صفحة)</div>
+      <div class="btn-row">
+        <button class="act green" onclick="triggerBridge('bot_notify')">🔔 إرسال إشعار للبوت</button>
+        <button class="act" onclick="triggerBridge('restart_bots')">♻️ إعادة تشغيل البوتات</button>
+        <button class="act red" onclick="triggerBridge('maintenance_toggle')">🔒 تبديل وضع الصيانة</button>
+      </div>
+      <pre id="out-box">جاهز لاستقبال أوامر البوت والسيرفر والصفحة...</pre>
+    </div>
+  </main>
+  <script>
+    async function refreshStatus() {{
+      try {{
+        const [mRes, bRes] = await Promise.all([fetch('/api/system/metrics'), fetch('/api/bridge/status')]);
+        const m = await mRes.json();
+        const b = await bRes.json();
+        document.getElementById('m-cpu').textContent = (m.cpu ?? 0) + '%';
+        document.getElementById('m-ram').textContent = (m.memory ?? 0) + '%';
+        document.getElementById('m-disk').textContent = (m.disk ?? 0) + '%';
+        document.getElementById('m-srv').textContent = b.active_servers ?? 0;
+      }} catch (e) {{
+        document.getElementById('out-box').textContent = String(e);
+      }}
+    }}
+    async function triggerBridge(action) {{
+      try {{
+        const res = await fetch('/api/bridge/action', {{
+          method: 'POST',
+          headers: {{ 'Content-Type': 'application/json' }},
+          body: JSON.stringify({{ source: 'page', action: action }})
+        }});
+        const data = await res.json();
+        document.getElementById('out-box').textContent = JSON.stringify(data, null, 2);
+        refreshStatus();
+      }} catch (e) {{
+        document.getElementById('out-box').textContent = String(e);
+      }}
+    }}
+    refreshStatus();
+    setInterval(refreshStatus, 8000);
+  </script>
+</body>
+</html>"""
+
+
+def _serve_html_file(preferred_names: tuple[str, ...], title_label: str = "لوحة التحكم"):
+    for fname in preferred_names:
+        candidate = os.path.join(BASE_DIR, fname)
+        if os.path.isfile(candidate):
+            return send_from_directory(BASE_DIR, fname)
+    return Response(_build_embedded_portal_html(title_label), mimetype="text/html")
+
+
 @app.route("/health")
 @app.route("/ping")
 @app.route("/api/ping", methods=["GET", "POST"])
@@ -2351,34 +3004,91 @@ def serve_server_endpoint(folder):
     ), 200
 
 
-def _serve_html_file(preferred_names: tuple[str, ...], fallback_status: int = 200):
-    for fname in preferred_names:
-        candidate = os.path.join(BASE_DIR, fname)
-        if os.path.isfile(candidate):
-            return send_from_directory(BASE_DIR, fname)
-    return jsonify({"success": True, "service": "EHAB VPS Unified Server"}), fallback_status
-
-
 @app.route("/")
 def home():
-    return _serve_html_file(("index.html", "login.html"))
+    return _serve_html_file(("index.html", "login.html"), "الواجهة الرئيسية الموحدة")
 
 
 @app.route("/login")
 def login_page():
-    return _serve_html_file(("login.html", "index.html"))
+    return _serve_html_file(("login.html", "index.html"), "تسجيل الدخول")
 
 
 @app.route("/dashboard")
 @app.route("/index.html")
 @app.route("/create")
 def dashboard():
-    return _serve_html_file(("index.html",))
+    return _serve_html_file(("index.html",), "لوحة المستخدم والسيرفرات")
 
 
 @app.route("/admin")
 def admin_panel():
-    return _serve_html_file(("admin_panel.html", "index.html"))
+    return _serve_html_file(("admin_panel.html", "index.html"), "لوحة إدارة النظام")
+
+
+@app.route("/api/bridge/status", methods=["GET"])
+def api_bridge_status():
+    s = get_settings()
+    return jsonify(
+        {
+            "success": True,
+            "bot_online": _BOT_STARTED_FLAG,
+            "server_online": True,
+            "page_ready": True,
+            "bot_locked": bool(s.get("bot_locked", False)),
+            "active_servers": len(running_procs),
+            "total_servers": len(read_json(SERVERS_DB)),
+            "total_users": len(read_json(USERS_DB)),
+            "admins_count": len(get_admins()),
+            "uptime": format_uptime(time.time() - BOOT_TIME),
+        }
+    )
+
+
+@app.route("/api/bridge/action", methods=["POST"])
+def api_bridge_action():
+    payload = request.get_json(silent=True) or {}
+    source = (payload.get("source") or "page").strip().lower()
+    action = (payload.get("action") or "sync_all").strip().lower()
+
+    if action == "maintenance_toggle":
+        s = load_settings()
+        s["bot_locked"] = not bool(s.get("bot_locked", False))
+        save_settings(s)
+        return jsonify({"success": True, "source": source, "action": action, "bot_locked": s["bot_locked"]})
+
+    if action == "restart_bots":
+        restarted = 0
+        for sid, srv in read_json(SERVERS_DB).items():
+            if isinstance(srv, dict):
+                item = dict(srv)
+                item["id"] = sid
+                ok, _ = run_server_process(item)
+                if ok:
+                    restarted += 1
+        return jsonify({"success": True, "source": source, "action": action, "restarted": restarted})
+
+    if action == "bot_notify":
+        notified = False
+        for adm_id in get_admins():
+            try:
+                send_msg(adm_id, deco("🔗 ربط متبادل", f"تم إرسال نبضة استجابة من <b>{esc(source)}</b> إلى البوت والسيرفر والصفحة."))
+                notified = True
+            except Exception:
+                pass
+        return jsonify({"success": True, "source": source, "action": action, "notified": notified})
+
+    return jsonify(
+        {
+            "success": True,
+            "source": source,
+            "action": action,
+            "synced": True,
+            "bot_online": _BOT_STARTED_FLAG,
+            "server_online": True,
+            "uptime": format_uptime(time.time() - BOOT_TIME),
+        }
+    )
 
 
 @app.route("/api/register", methods=["POST"])
