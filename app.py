@@ -489,15 +489,14 @@ def add_security_headers(response):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-response.headers["Content-Security-Policy"] = (
-    "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; "
-    "script-src 'self' https: 'unsafe-inline' 'unsafe-eval' blob:; "
-    "style-src 'self' https: 'unsafe-inline'; "
-    "img-src 'self' https: data: blob:; "
-    "connect-src 'self' https: http: ws: wss:; "
-    "frame-ancestors 'self';"
-)
-
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; "
+        "script-src 'self' https: 'unsafe-inline' 'unsafe-eval' blob:; "
+        "style-src 'self' https: 'unsafe-inline'; "
+        "img-src 'self' https: data: blob:; "
+        "connect-src 'self' https: http: ws: wss:; "
+        "frame-ancestors 'self';"
+    )
 
     if request.path.startswith("/api/") or request.path in ("/login", "/create", "/admin", "/dashboard"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
@@ -788,9 +787,7 @@ def set_user_balance(uid_str: str, amount: float):
     try:
         u_row = db_session.query(User).filter_by(username=uid_str).first()
         if not u_row and hasattr(User, "telegram_id") and uid_str.lstrip("-").isdigit():
-            u_row = db_session.query(User).filter_by(telegram_id=int(uid_str)).first()
-        if not u_row and uid_str.isdigit():
-            u_row = db_session.query(User).filter_by(id=int(uid_str)).first()
+            u_row = db_session.query(User).filter_by(telegram_id=uid_str).first()
         if u_row:
             u_row.balance = val
             db_session.commit()
@@ -834,7 +831,6 @@ def record_invoice(username: str, item: str, amount_str: str, status: str = "Ù…Ø
         },
     )
     write_json(INVOICES_DB, {"invoices": invs})
-
 
 
 # ==============================================================================
@@ -2683,12 +2679,16 @@ def serve_server_endpoint(folder):
     ), 200
 
 
-def _serve_html_file(preferred_names: tuple[str, ...], fallback_status: int = 200):
+def _serve_html_file(preferred_names: tuple[str, ...] = ("index.html",), fallback_status: int = 200):
+    index_path = os.path.join(BASE_DIR, "index.html")
+    if os.path.isfile(index_path):
+        return send_from_directory(BASE_DIR, "index.html")
     for fname in preferred_names:
         candidate = os.path.join(BASE_DIR, fname)
         if os.path.isfile(candidate):
             return send_from_directory(BASE_DIR, fname)
     return jsonify({"success": True, "service": "EHAB VPS Unified Server"}), fallback_status
+
 
 @app.route("/")
 @app.route("/index.html")
@@ -2715,8 +2715,6 @@ def dashboard():
 @app.route("/admin.html")
 def admin_panel():
     return _serve_html_file(("index.html",))
-
-
 
 
 @app.route("/api/register", methods=["POST"])
