@@ -139,8 +139,8 @@ _fernet = _load_fernet()
 # ==============================================================================
 # 2. إعدادات الأدمن والتوكن و Flask و SQLAlchemy و Telegram Bot
 # ==============================================================================
-ADMIN_USERNAME = os.environ.get("ADMIN_USER", "adin")
-ADMIN_PASSWORD_RAW = os.environ.get("ADMIN_PASS", "adn123")
+ADMIN_USERNAME = os.environ.get("ADMIN_USER", "admin")
+ADMIN_PASSWORD_RAW = os.environ.get("ADMIN_PASS", "admin123")
 ADMIN_PASSWORD = ADMIN_PASSWORD_RAW
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD_RAW)
 
@@ -489,14 +489,16 @@ def add_security_headers(response):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; "
-        "script-src 'self' https: 'unsafe-inline' 'unsafe-eval' blob:; "
-        "style-src 'self' https: 'unsafe-inline'; "
-        "img-src 'self' https: data: blob:; "
-        "connect-src 'self' https: http: ws: wss:; "
-        "frame-ancestors 'self';"
-    )
+response.headers["Content-Security-Policy"] = (
+    "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; "
+    "script-src 'self' https: 'unsafe-inline' 'unsafe-eval' blob:; "
+    "style-src 'self' https: 'unsafe-inline'; "
+    "img-src 'self' https: data: blob:; "
+    "connect-src 'self' https: http: ws: wss:; "
+    "frame-ancestors 'self';"
+)
+
+
     if request.path.startswith("/api/") or request.path in ("/login", "/create", "/admin", "/dashboard"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     return response
@@ -750,6 +752,7 @@ def record_invoice(username: str, item: str, amount_str: str, status: str = "م�
         0,
         {
             "id": f"INV-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
+
             "user": str(username),
             "item": item,
             "amount": amount_str,
@@ -796,11 +799,9 @@ def reset_nav_history(uid: int):
 # 7. مسارات التخزين وتشغيل السيرفرات وتثبيت المكاتب
 # ==============================================================================
 def sanitize_folder_name(name: str) -> str:
-    name = (name or "").strip()
-    name = re.sub(r"\s+", "-", name)
-    name = re.sub(r"[^A-Za-z0-9\-_\.]", "", name)
-    name = name.strip(".")
-    return name[:100]
+    cleaned = re.sub(r"\s+", "-", (name or "").strip())
+    cleaned = re.sub(r"[^A-Za-z0-9\-_.]", "", cleaned).strip("._-")
+    return cleaned[:80]
 
 
 def safe_name(name: str) -> str:
@@ -1533,6 +1534,34 @@ def build_admin_keyboard() -> types.InlineKeyboardMarkup:
         btn("🔓 إلغاء وضع الصيانة", callback_data="admin_maintenance_off", style="success"),
     )
     kb.row(
+        btn("👥 إدارة المستخدمين", callback_data="adm_users", style="primary"),
+        btn("👮 إدارة المشرفين", callback_data="adm_admins", style="primary"),
+    )
+    kb.row(
+        btn("📁 الملفات المتعلقة", callback_data="adm_related_files", style="primary"),
+        btn("📊 الاحصائيات", callback_data="adm_stats", style="primary"),
+    )
+    kb.row(
+        btn("🤖 حذف بوتات الاستضافة", callback_data="adm_bot_manager", style="danger"),
+        btn("⚡ تسريع البوت", callback_data="adm_speedup", style="success"),
+    )
+    kb.row(
+        btn("🧹 تنظيف مخلفات الاستضافة", callback_data="adm_clean", style="danger"),
+        btn("➕ إضافة رصيد", callback_data="adm_add_balance", style="success"),
+    )
+    kb.row(
+        btn("➖ خصم رصيد", callback_data="adm_deduct_balance", style="danger"),
+        btn("🔙 رجوع للرئيسية", callback_data="nav_main", style="primary"),
+    )
+    kb.row(
+        btn("🔍 كشف ملفات الموقع", callback_data="admin:count", style="primary"),
+        btn("📢 ايش المتوفر (قناة)", callback_data="admin:send_available", style="success"),
+    )
+    kb.row(
+        btn("💰 تعيين سعر رفع الملفات", callback_data="admin_set_upload_price", style="success"),
+        btn("🚀 قياس السرعة", callback_data="adm_speedtest", style="primary"),
+    )
+    kb.row(
         btn("🔄 إعادة تشغيل البوتات", callback_data="adm_restart_all", style="success"),
         btn("⏹ إيقاف كل البوتات", callback_data="adm_stop_all", style="danger"),
     )
@@ -1973,6 +2002,68 @@ def handle_web_request_input(msg):
     )
 
 
+def handle_admin_flow_input(msg, st: dict):
+    uid = msg.from_user.id
+    cid = msg.chat.id
+    first_name_raw = msg.from_user.first_name or "مستخدم"
+    txt = (msg.text or "").strip()
+    del_msg(cid, msg.message_id)
+    clear_user_flow(uid)
+
+    step = st.get("step")
+    if step in ("adm_add_bal", "adm_deduct_bal"):
+        parts = txt.split()
+        if len(parts) < 2:
+            send_msg(
+                cid,
+                deco("⚠️ صيغة غير صحيحة", "أرسل: <code>معرف_المستخدم المبلغ</code> مثال: <code>123456 5</code>", first_name_raw),
+                build_admin_keyboard(),
+            )
+            return
+        target_id = parts[0].strip()
+        try:
+            amt = float(parts[1].strip())
+        except Exception:
+            send_msg(cid, deco("⚠️ مبلغ غير صالح", "يرجى إدخال رقم صحيح للمبلغ.", first_name_raw), build_admin_keyboard())
+            return
+        cur = get_user_balance(target_id)
+        if step == "adm_add_bal":
+            new_bal = round(cur + amt, 2)
+            set_user_balance(target_id, new_bal)
+            record_transaction(target_id, "admin_credit", amt, "completed", "إضافة رصيد من لوحة الإدارة")
+            send_msg(
+                cid,
+                deco("✅ تم إضافة الرصيد", f"المستخدم: <code>{esc(target_id)}</code>\nالرصيد الجديد: <code>{new_bal}</code>", first_name_raw),
+                build_admin_keyboard(),
+            )
+        else:
+            new_bal = round(max(0.0, cur - amt), 2)
+            set_user_balance(target_id, new_bal)
+            record_transaction(target_id, "admin_debit", amt, "completed", "خصم رصيد من لوحة الإدارة")
+            send_msg(
+                cid,
+                deco("✅ تم خصم الرصيد", f"المستخدم: <code>{esc(target_id)}</code>\nالرصيد الجديد: <code>{new_bal}</code>", first_name_raw),
+                build_admin_keyboard(),
+            )
+        return
+
+    if step == "adm_set_price":
+        try:
+            price_val = max(0.0, float(txt))
+        except Exception:
+            send_msg(cid, deco("⚠️ سعر غير صالح", "يرجى إدخال رقم صحيح للسعر.", first_name_raw), build_admin_keyboard())
+            return
+        s = load_settings()
+        s["python_upload_price"] = price_val
+        s["js_upload_price"] = price_val
+        save_settings(s)
+        send_msg(
+            cid,
+            deco("✅ تم تحديث السعر", f"السعر الجديد لرفع الملفات: <code>{price_val}</code>", first_name_raw),
+            build_admin_keyboard(),
+        )
+
+
 @bot.message_handler(content_types=["text", "document", "photo"], func=lambda m: True)
 def general_message_router(msg):
     uid = msg.from_user.id
@@ -2002,6 +2093,8 @@ def general_message_router(msg):
             handle_auto_server_file_upload(msg)
         elif step == "awaiting_web_request" and msg.content_type == "text":
             handle_web_request_input(msg)
+        elif step in ("adm_add_bal", "adm_deduct_bal", "adm_set_price") and msg.content_type == "text" and is_admin(uid):
+            handle_admin_flow_input(msg, st)
 
 
 @bot.callback_query_handler(func=lambda call: True)
@@ -2117,6 +2210,171 @@ def callback_router(call):
             save_settings(s)
             bot.answer_callback_query(call.id, "🔓 تم إلغاء وضع الصيانة", show_alert=True)
             admin_panel_by_chat(cid, first_name_raw)
+            return
+
+        if data == "adm_users":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            users = read_json(USERS_DB)
+            sample = list(users.keys())[:15]
+            lines = [f"• <code>{esc(u)}</code> — رصيد: <code>{get_user_balance(u)}</code>" for u in sample] or ["لا يوجد مستخدمون مسجلون."]
+            send_msg(cid, deco(f"👥 إدارة المستخدمين ({len(users)})", "\n".join(lines), first_name_raw), build_admin_keyboard())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data == "adm_admins":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            adms = get_admins()
+            lines = [f"• <code>{a}</code>" for a in adms]
+            send_msg(cid, deco("👮 إدارة المشرفين", "\n".join(lines), first_name_raw), build_admin_keyboard())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data in ("adm_related_files", "admin:count"):
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            db_files = [fn for fn in sorted(os.listdir(DATA_DIR)) if os.path.isfile(os.path.join(DATA_DIR, fn))]
+            lines = [f"• <code>{esc(fn)}</code> ({os.path.getsize(os.path.join(DATA_DIR, fn))} B)" for fn in db_files]
+            send_msg(cid, deco("📁 الملفات المتعلقة في DATA", "\n".join(lines) or "لا توجد ملفات.", first_name_raw), build_admin_keyboard())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data == "adm_stats":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            users = read_json(USERS_DB)
+            srvs = read_json(SERVERS_DB)
+            orders = read_json(WEB_ORDERS_DB).get("orders", [])
+            txt = (
+                f"• <b>إجمالي المستخدمين:</b> <code>{len(users)}</code>\n"
+                f"• <b>إجمالي السيرفرات:</b> <code>{len(srvs)}</code>\n"
+                f"• <b>السيرفرات النشطة الآن:</b> <code>{len(running_procs)}</code>\n"
+                f"• <b>طلبات المواقع:</b> <code>{len(orders)}</code>"
+            )
+            send_msg(cid, deco("📊 الإحصائيات الشاملة", txt, first_name_raw), build_admin_keyboard())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data == "adm_bot_manager":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            srvs = read_json(SERVERS_DB)
+            kb = types.InlineKeyboardMarkup(row_width=1)
+            for sid, s in list(srvs.items())[:10]:
+                if isinstance(s, dict):
+                    kb.add(btn(f"🗑 حذف: {s.get('name', sid)}", callback_data=f"adm_del_srv:{sid}", style="danger"))
+            kb.add(btn("🔙 رجوع للوحة الإدارة", callback_data="nav_admin", style="primary"))
+            send_msg(cid, deco("🤖 إدارة وحذف بوتات الاستضافة", f"عدد السيرفرات المسجلة: <code>{len(srvs)}</code>", first_name_raw), kb)
+            bot.answer_callback_query(call.id)
+            return
+
+        if data.startswith("adm_del_srv:"):
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            sid = data.split(":", 1)[1]
+            srv = get_server_by_id(sid)
+            stop_server_process(sid)
+            if srv:
+                remove_docker_container(srv.get("folder", ""))
+                if os.path.isdir(srv.get("dir", "")):
+                    shutil.rmtree(srv["dir"], ignore_errors=True)
+            with lock:
+                sdb = read_json(SERVERS_DB)
+                sdb.pop(sid, None)
+                write_json(SERVERS_DB, sdb)
+            bot.answer_callback_query(call.id, "🗑 تم حذف السيرفر.", show_alert=True)
+            return
+
+        if data == "adm_speedup":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                rate_limit_store.clear()
+                _saved_messages.clear()
+            bot.answer_callback_query(call.id, "⚡ تم تسريع البوت وتنظيف الذاكرة المؤقتة.", show_alert=True)
+            return
+
+        if data == "adm_clean":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            cleaned = 0
+            for root_d in (SERVERS_ROOT, USERS_DIR):
+                for r_dir, d_names, _ in os.walk(root_d):
+                    for dn in list(d_names):
+                        if dn == "__pycache__":
+                            shutil.rmtree(os.path.join(r_dir, dn), ignore_errors=True)
+                            cleaned += 1
+            bot.answer_callback_query(call.id, f"🧹 تم تنظيف {cleaned} مجلد مخلفات.", show_alert=True)
+            return
+
+        if data == "adm_add_balance":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "adm_add_bal"}
+            send_msg(cid, deco("➕ إضافة رصيد", "أرسل معرف المستخدم والمبلغ مفصولين بمسافة:\n<code>user_id amount</code>", first_name_raw), cancel_kb())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data == "adm_deduct_balance":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "adm_deduct_bal"}
+            send_msg(cid, deco("➖ خصم رصيد", "أرسل معرف المستخدم والمبلغ مفصولين بمسافة:\n<code>user_id amount</code>", first_name_raw), cancel_kb())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data == "admin_set_upload_price":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            with lock:
+                user_flow_state[uid] = {"step": "adm_set_price"}
+            send_msg(cid, deco("💰 تعيين سعر رفع الملفات", "أرسل السعر الجديد (رقم عشري أو صحيح):", first_name_raw), cancel_kb())
+            bot.answer_callback_query(call.id)
+            return
+
+        if data == "admin:send_available":
+            if not is_admin(uid):
+                bot.answer_callback_query(call.id, "❌ للمشرفين فقط.", show_alert=True)
+                return
+            s = get_settings()
+            channels = s.get("channels", [])
+            msg_txt = deco(
+                "📢 الخدمات المتوفرة حالياً",
+                "• استضافة بوتات Python و JavaScript 24/7\n"
+                "• طلب مواقع إلكترونية مخصصة\n"
+                "• قاعدة الرصيد: لا يُخصم الرصيد إلا بعد الدفع والاستلام.",
+            )
+            sent_any = False
+            for ch in channels:
+                uname = (ch.get("username") or "").strip()
+                if uname:
+                    try:
+                        send_msg(uname, msg_txt)
+                        sent_any = True
+                    except Exception:
+                        pass
+            bot.answer_callback_query(call.id, "✅ تم النشر في القنوات." if sent_any else "ℹ️ لا توجد قنوات مضافة للنشر.", show_alert=True)
+            return
+
+        if data == "adm_speedtest":
+            t0 = time.time()
+            _ = psutil.cpu_percent(interval=0.05)
+            elapsed_ms = int((time.time() - t0) * 1000)
+            bot.answer_callback_query(call.id, f"🚀 زمن الاستجابة: {elapsed_ms} ms | السيرفرات النشطة: {len(running_procs)}", show_alert=True)
             return
 
         if data == "adm_stop_all":
@@ -3035,22 +3293,17 @@ def api_billing_upgrade():
     return jsonify({"success": True, "plan": "pro", "balance": get_user_balance(owner)})
 
 
-@app.route("/api/claims/slot", methods=["POST"])
+@app.route("/api/billing/topup", methods=["POST"])
 @login_required
-def api_claims_slot():
+def api_billing_topup():
     owner = _current_owner_key()
-    with lock:
-        users_json = read_json(USERS_DB)
-        u = users_json.get(owner)
-        if not isinstance(u, dict):
-            return jsonify({"success": False, "detail": "User not found"}), 404
-        claims = int(u.get("claimsCount", 0) or 0)
-        if claims >= 2:
-            return jsonify({"success": False, "detail": "تم الوصول للحد الأقصى من المطالبات المجانية"}), 400
-        u["claimsCount"] = claims + 1
-        u["extraSlots"] = int(u.get("extraSlots", 0) or 0) + 1
-        write_json(USERS_DB, users_json)
-    return jsonify({"success": True, "claimsCount": u["claimsCount"], "extraSlots": u["extraSlots"]})
+    body = request.get_json(silent=True) or {}
+    amt = max(0.0, float(body.get("amount") or 0.0))
+    new_bal = round(get_user_balance(owner) + amt, 2)
+    set_user_balance(owner, new_bal)
+    record_transaction(owner, "topup", amt, "paid", f"شحن رصيد (+€{amt:.2f})")
+    record_invoice(owner, f"إضافة رصيد للمحفظة (+€{amt:.2f})", f"€{amt:.2f}", "مدفوعة")
+    return jsonify({"success": True, "balance": new_bal})
 
 
 @app.route("/api/support/ticket", methods=["POST"])
