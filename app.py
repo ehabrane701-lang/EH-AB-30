@@ -507,6 +507,17 @@ response.headers["Content-Security-Policy"] = (
 # ==============================================================================
 # 5. تخزين كل خدمة في ملف منفصل وتجميعها في السيرفر الموحد
 # ==============================================================================
+def _safe_write_json_unlocked(path: str, data):
+    abs_path = os.path.abspath(path)
+    parent_dir = os.path.dirname(abs_path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
+    tmp = f"{abs_path}.{uuid.uuid4().hex}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, abs_path)
+
+
 def read_json(path: str) -> dict:
     with lock:
         if not os.path.isfile(path):
@@ -521,11 +532,7 @@ def read_json(path: str) -> dict:
 
 def write_json(path: str, data: dict):
     with lock:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = f"{path}.{uuid.uuid4().hex}.tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-        os.replace(tmp, path)
+        _safe_write_json_unlocked(path, data)
 
 
 DEFAULT_SETTINGS = {
@@ -560,32 +567,33 @@ def _verify_password(stored_hash: str, raw_pass: str) -> bool:
 
 
 def init_db():
-    if not os.path.isfile(USERS_DB):
-        write_json(USERS_DB, {})
-    if not os.path.isfile(SERVERS_DB):
-        write_json(SERVERS_DB, {})
-    if not os.path.isfile(FILES_DB):
-        write_json(FILES_DB, {})
-    if not os.path.isfile(STORE_DB):
-        write_json(STORE_DB, {"items": []})
-    if not os.path.isfile(TX_DB):
-        write_json(TX_DB, {"transactions": []})
-    if not os.path.isfile(BALANCE_DB):
-        write_json(BALANCE_DB, {"balances": {}, "holds": {}})
-    if not os.path.isfile(CHANNELS_DB):
-        write_json(CHANNELS_DB, {"channels": []})
-    if not os.path.isfile(WEB_ORDERS_DB):
-        write_json(WEB_ORDERS_DB, {"orders": []})
-    if not os.path.isfile(NAV_HISTORY_DB):
-        write_json(NAV_HISTORY_DB, {})
-    if not os.path.isfile(FAQ_DB):
-        write_json(FAQ_DB, {"items": DEFAULT_FAQ})
-    if not os.path.isfile(INVOICES_DB):
-        write_json(INVOICES_DB, {"invoices": []})
-    if not os.path.isfile(TICKETS_DB):
-        write_json(TICKETS_DB, {"tickets": []})
-    if not os.path.isfile(SETTINGS_DB):
-        write_json(SETTINGS_DB, dict(DEFAULT_SETTINGS))
+    with lock:
+        if not os.path.isfile(USERS_DB):
+            _safe_write_json_unlocked(USERS_DB, {})
+        if not os.path.isfile(SERVERS_DB):
+            _safe_write_json_unlocked(SERVERS_DB, {})
+        if not os.path.isfile(FILES_DB):
+            _safe_write_json_unlocked(FILES_DB, {})
+        if not os.path.isfile(STORE_DB):
+            _safe_write_json_unlocked(STORE_DB, {"items": []})
+        if not os.path.isfile(TX_DB):
+            _safe_write_json_unlocked(TX_DB, {"transactions": []})
+        if not os.path.isfile(BALANCE_DB):
+            _safe_write_json_unlocked(BALANCE_DB, {"balances": {}, "holds": {}})
+        if not os.path.isfile(CHANNELS_DB):
+            _safe_write_json_unlocked(CHANNELS_DB, {"channels": []})
+        if not os.path.isfile(WEB_ORDERS_DB):
+            _safe_write_json_unlocked(WEB_ORDERS_DB, {"orders": []})
+        if not os.path.isfile(NAV_HISTORY_DB):
+            _safe_write_json_unlocked(NAV_HISTORY_DB, {})
+        if not os.path.isfile(FAQ_DB):
+            _safe_write_json_unlocked(FAQ_DB, {"items": DEFAULT_FAQ})
+        if not os.path.isfile(INVOICES_DB):
+            _safe_write_json_unlocked(INVOICES_DB, {"invoices": []})
+        if not os.path.isfile(TICKETS_DB):
+            _safe_write_json_unlocked(TICKETS_DB, {"tickets": []})
+        if not os.path.isfile(SETTINGS_DB):
+            _safe_write_json_unlocked(SETTINGS_DB, dict(DEFAULT_SETTINGS))
 
     admin_user = db_session.query(User).filter_by(username=ADMIN_USERNAME).first()
     if not admin_user:
@@ -641,8 +649,11 @@ def save_settings(s: dict):
     merged = dict(DEFAULT_SETTINGS)
     merged.update(s or {})
     channels_list = merged.get("channels", [])
-    write_json(CHANNELS_DB, {"channels": channels_list})
-    write_json(SETTINGS_DB, merged)
+    if not isinstance(channels_list, list):
+        channels_list = []
+    with lock:
+        _safe_write_json_unlocked(CHANNELS_DB, {"channels": channels_list})
+        _safe_write_json_unlocked(SETTINGS_DB, merged)
 
 
 def load_settings() -> dict:
@@ -674,7 +685,9 @@ def is_bot_locked() -> bool:
 
 def get_admins() -> list[int]:
     s = get_settings()
-    admins = {ADMIN_ID}
+    admins = set()
+    if str(ADMIN_ID).lstrip("-").isdigit():
+        admins.add(int(ADMIN_ID))
     for x in s.get("admins", []):
         if str(x).lstrip("-").isdigit():
             admins.add(int(x))
@@ -685,7 +698,10 @@ def is_admin(uid) -> bool:
     if uid is None:
         return False
     s_uid = str(uid).strip()
-    if s_uid == ADMIN_USERNAME or s_uid in BOT_ADMIN_IDS:
+    if s_uid == str(ADMIN_USERNAME):
+        return True
+    bot_admins = {str(a).strip() for a in (BOT_ADMIN_IDS or [])}
+    if s_uid in bot_admins:
         return True
     if s_uid.lstrip("-").isdigit():
         return int(s_uid) in get_admins()
@@ -693,34 +709,88 @@ def is_admin(uid) -> bool:
 
 
 def get_user_balance(uid_str: str) -> float:
-    uid_str = str(uid_str)
-    bdata = read_json(BALANCE_DB)
-    balances = bdata.get("balances", {})
-    if uid_str in balances:
-        return round(float(balances[uid_str]), 2)
-    users = read_json(USERS_DB)
-    if uid_str in users and isinstance(users[uid_str], dict):
-        val = float(users[uid_str].get("balance", 0.0))
-        balances[uid_str] = val
-        write_json(BALANCE_DB, {"balances": balances, "holds": bdata.get("holds", {})})
-        return round(val, 2)
+    uid_str = str(uid_str).strip()
+    if not uid_str:
+        return 0.0
+    with lock:
+        bdata = {}
+        if os.path.isfile(BALANCE_DB):
+            try:
+                with open(BALANCE_DB, "r", encoding="utf-8") as f:
+                    parsed = json.load(f)
+                    if isinstance(parsed, dict):
+                        bdata = parsed
+            except Exception:
+                bdata = {}
+        balances = bdata.get("balances") if isinstance(bdata.get("balances"), dict) else {}
+        holds = bdata.get("holds") if isinstance(bdata.get("holds"), dict) else {}
+
+        if uid_str in balances:
+            try:
+                return round(float(balances[uid_str]), 2)
+            except Exception:
+                return 0.0
+
+        users = {}
+        if os.path.isfile(USERS_DB):
+            try:
+                with open(USERS_DB, "r", encoding="utf-8") as f:
+                    parsed_u = json.load(f)
+                    if isinstance(parsed_u, dict):
+                        users = parsed_u
+            except Exception:
+                users = {}
+
+        if uid_str in users and isinstance(users[uid_str], dict):
+            try:
+                val = round(float(users[uid_str].get("balance", 0.0)), 2)
+            except Exception:
+                val = 0.0
+            balances[uid_str] = val
+            _safe_write_json_unlocked(BALANCE_DB, {"balances": balances, "holds": holds})
+            return val
     return 0.0
 
 
 def set_user_balance(uid_str: str, amount: float):
-    uid_str = str(uid_str)
+    uid_str = str(uid_str).strip()
+    if not uid_str:
+        return
     val = round(float(amount), 2)
-    bdata = read_json(BALANCE_DB)
-    balances = bdata.get("balances", {})
-    holds = bdata.get("holds", {})
-    balances[uid_str] = val
-    write_json(BALANCE_DB, {"balances": balances, "holds": holds})
-    users = read_json(USERS_DB)
-    if uid_str in users and isinstance(users[uid_str], dict):
-        users[uid_str]["balance"] = val
-        write_json(USERS_DB, users)
+    with lock:
+        bdata = {}
+        if os.path.isfile(BALANCE_DB):
+            try:
+                with open(BALANCE_DB, "r", encoding="utf-8") as f:
+                    parsed = json.load(f)
+                    if isinstance(parsed, dict):
+                        bdata = parsed
+            except Exception:
+                bdata = {}
+        balances = bdata.get("balances") if isinstance(bdata.get("balances"), dict) else {}
+        holds = bdata.get("holds") if isinstance(bdata.get("holds"), dict) else {}
+        balances[uid_str] = val
+        _safe_write_json_unlocked(BALANCE_DB, {"balances": balances, "holds": holds})
+
+        users = {}
+        if os.path.isfile(USERS_DB):
+            try:
+                with open(USERS_DB, "r", encoding="utf-8") as f:
+                    parsed_u = json.load(f)
+                    if isinstance(parsed_u, dict):
+                        users = parsed_u
+            except Exception:
+                users = {}
+        if uid_str in users and isinstance(users[uid_str], dict):
+            users[uid_str]["balance"] = val
+            _safe_write_json_unlocked(USERS_DB, users)
+
     try:
         u_row = db_session.query(User).filter_by(username=uid_str).first()
+        if not u_row and hasattr(User, "telegram_id") and uid_str.lstrip("-").isdigit():
+            u_row = db_session.query(User).filter_by(telegram_id=int(uid_str)).first()
+        if not u_row and uid_str.isdigit():
+            u_row = db_session.query(User).filter_by(id=int(uid_str)).first()
         if u_row:
             u_row.balance = val
             db_session.commit()
@@ -731,6 +801,8 @@ def set_user_balance(uid_str: str, amount: float):
 def record_transaction(uid_str: str, tx_type: str, amount: float, status: str, note: str = ""):
     txdata = read_json(TX_DB)
     txs = txdata.get("transactions", [])
+    if not isinstance(txs, list):
+        txs = []
     txs.append(
         {
             "id": f"tx_{uuid.uuid4().hex[:10]}",
@@ -748,11 +820,12 @@ def record_transaction(uid_str: str, tx_type: str, amount: float, status: str, n
 def record_invoice(username: str, item: str, amount_str: str, status: str = "مدفوعة"):
     inv_data = read_json(INVOICES_DB)
     invs = inv_data.get("invoices", [])
+    if not isinstance(invs, list):
+        invs = []
     invs.insert(
         0,
         {
             "id": f"INV-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
-
             "user": str(username),
             "item": item,
             "amount": amount_str,
@@ -761,6 +834,7 @@ def record_invoice(username: str, item: str, amount_str: str, status: str = "م�
         },
     )
     write_json(INVOICES_DB, {"invoices": invs})
+
 
 
 # ==============================================================================
@@ -2616,27 +2690,33 @@ def _serve_html_file(preferred_names: tuple[str, ...], fallback_status: int = 20
             return send_from_directory(BASE_DIR, fname)
     return jsonify({"success": True, "service": "EHAB VPS Unified Server"}), fallback_status
 
-
 @app.route("/")
+@app.route("/index.html")
 def home():
-    return _serve_html_file(("index.html", "login.html"))
+    return _serve_html_file(("index.html",))
 
 
 @app.route("/login")
+@app.route("/login.html")
 def login_page():
-    return _serve_html_file(("login.html", "index.html"))
+    return _serve_html_file(("index.html",))
 
 
 @app.route("/dashboard")
-@app.route("/index.html")
 @app.route("/create")
+@app.route("/create.html")
+@app.route("/dashboard.html")
 def dashboard():
     return _serve_html_file(("index.html",))
 
 
 @app.route("/admin")
+@app.route("/admin_panel.html")
+@app.route("/admin.html")
 def admin_panel():
-    return _serve_html_file(("admin_panel.html", "index.html"))
+    return _serve_html_file(("index.html",))
+
+
 
 
 @app.route("/api/register", methods=["POST"])
