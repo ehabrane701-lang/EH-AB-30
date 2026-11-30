@@ -635,8 +635,8 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       <p class="auth-sub">سجّل الدخول إلى حسابك لإدارة خوادمك وملفاتك وخدماتك.</p>
 
       <div class="auth-info-box">
-        🔑 <b>حساب الأدمن الافتراضي:</b> اسم المستخدم <span class="mono">admin</span> · كلمة المرور <span class="mono">admin123</span><br>
-        <span style="color:var(--muted)">صلاحيات الأدمن مقتصرة على المشرفين · تواصل: @Y_20_20</span>
+        🔑 <b>حساب الأدمن الافتراضي:</b> اسم المستخدم <span class="mono">adin</span> · كلمة المرور <span class="mono">adn123</span><br>
+        <span style="color:var(--muted)">صلاحيات الأدمن مقتصرة على المشرفين المعتمدين</span>
       </div>
 
       <div id="loginErr" class="auth-err"></div>
@@ -659,7 +659,8 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       </div>
 
       <div class="auth-foot">
-        استخدم بيانات حسابك للدخول · تواصل <a href="https://t.me/Y_20_20" target="_blank" rel="noopener">@Y_20_20</a> · قناة التحديثات <a href="https://t.me/Aehabbb" target="_blank" rel="noopener">@Aehabbb</a>
+        <button type="button" class="btn-sm" title="الدعم" onclick="navigatePortal('support')">🛟</button>
+        <button type="button" class="btn-sm" title="التحديثات" onclick="navigatePortal('home')">⚡</button>
       </div>
     </div>
   </div>
@@ -679,7 +680,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       <div class="auth-info-box">
         • المستخدم العادي يحصل على <b>سيرفرات مجانية + 1000 جيجا</b> فور التسجيل.<br>
         • المستخدم المميز <b>PRO / Premium</b> يحصل على موارد مضاعفة بدون إيقاف تلقائي.<br>
-        • لزيادة الحد أو الترقية تواصل على تيليجرام: <b>@Y_20_20</b>
+        • لزيادة الحد أو الترقية استخدم قسم الدعم داخل المنصة.
       </div>
 
       <div id="regErr" class="auth-err"></div>
@@ -691,8 +692,8 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
           <input class="input mono" id="regUser" placeholder="username" autocomplete="username" required>
         </div>
         <div class="row" style="display:block">
-          <label class="label">البريد الإلكتروني</label>
-          <input class="input mono" id="regEmail" type="email" placeholder="user@example.com" autocomplete="email" required>
+          <label class="label">رمز الحساب</label>
+          <input class="input mono" id="regEmail" type="text" placeholder="account-code" autocomplete="off" required>
         </div>
         <div class="row" style="display:block">
           <label class="label">كلمة المرور (6 أحرف فأكثر)</label>
@@ -710,7 +711,8 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       </div>
 
       <div class="auth-foot">
-        تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank" rel="noopener">@Y_20_20</a> · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" rel="noopener">@Aehabbb</a>
+        <button type="button" class="btn-sm" title="الدعم" onclick="navigatePortal('support')">🛟</button>
+        <button type="button" class="btn-sm" title="الرئيسية" onclick="navigatePortal('home')">🏠</button>
       </div>
     </div>
   </div>
@@ -735,7 +737,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ محرر الأكواد</button>
       <button class="btn-sm danger" onclick="openDeleteServerByNameModal()">🗑️ حذف سيرفر</button>
       <button class="btn-sm" id="topAdminBtn" style="display:none" onclick="navigatePortal('admin')">🛡️ لوحة الأدمن</button>
-      <a class="btn-sm" href="https://t.me/Y_20_20" target="_blank" rel="noopener">📩 @Y_20_20</a>
+      <button class="btn-sm" title="الدعم" onclick="navigatePortal('support')">📩</button>
       <span class="pill-stat" id="topBalancePill">💰 €0.00</span>
       <button class="icon" id="themeToggleBtn" title="تبديل السمة الفاتحة / الداكنة">🌓</button>
       <button class="btn-sm" onclick="logoutUser()">🚪 خروج</button>
@@ -780,7 +782,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
 <aside id="navDrawer" class="drawer">
   <div class="nav-head">
     <div class="nav-head-row">
-      <span style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px">𝗘𝗛𝗔𝗕 <span style="color:var(--accent)">VPS</span></span>
+      <span style="font-family:Orbitron,sans-serif;font-weight:900;font-size:15px">𝗘𝗛𝗔𝗕 <span style="color:var(--accent)">VPS</span></span>
       <span style="color:var(--accent);font-size:14px">✦</span>
     </div>
     <div class="nav-slogan">نستضيف أحلامك · <span id="drawerUserBadge" class="mono" style="color:var(--text)">guest</span></div>
@@ -886,12 +888,12 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
   </div>
   <div id="tree"></div>
   <div class="drawerFooter">
-    <a class="linkBtn" href="https://t.me/Y_20_20" target="_blank" rel="noopener">
-      <span>🤖</span><span>بوت الاستضافة</span><span class="lb-sub">@Y_20_20</span>
-    </a>
-    <a class="linkBtn" href="https://t.me/Aehabbb" target="_blank" rel="noopener">
-      <span>📢</span><span>قناة التحديثات</span><span class="lb-sub">@Aehabbb</span>
-    </a>
+    <button type="button" class="linkBtn" onclick="closeAllDrawers();navigatePortal('console')">
+      <span>🤖</span><span>الكونسول والبوت</span>
+    </button>
+    <button type="button" class="linkBtn" onclick="closeAllDrawers();navigatePortal('home')">
+      <span>📢</span><span>الخدمات والتحديثات</span>
+    </button>
   </div>
 </aside>
 
@@ -988,11 +990,11 @@ const toast = (m, type = "") => {
 
 function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, m => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
   }[m]));
 }
 function escapeAttr(s) {
-  return escapeHtml(s).replace(/\\/g, "\\\\");
+  return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
 }
 
 function copyTextSafe(text, msg = "تم النسخ إلى الحافظة ✅") {
@@ -1237,8 +1239,8 @@ function createDefaultPlatform() {
       votes: { Yes: 412, No: 689 }
     },
     users: {
-      admin: {
-        username: "admin", email: "admin@ehabvps.io", passwordHash: "admin123",
+      adin: {
+        username: "adin", email: "adin@ehabvps.io", passwordHash: "adn123",
         role: "admin", plan: "pro", banned: false, balance: 25.00,
         extraSlots: 0, extraBackups: 5, claimsCount: 0, proExpires: "2027-01-01",
         createdAt: now, aiProviders: { OpenAI: true, Gemini: true, Claude: false, DeepSeek: true },
@@ -1247,7 +1249,7 @@ function createDefaultPlatform() {
     },
     servers: [
       {
-        id: "srv-core-01", folder: "ehab_core_01", name: "ehab-main-bot", owner: "admin",
+        id: "srv-core-01", folder: "ehab_core_01", name: "ehab-main-bot", owner: "adin",
         runtime: "python", desc: "خادم تشغيل البوتات والخدمات الأساسي", status: "running",
         bootSeconds: 5, mainFile: "main.py", node: "eu-frankfurt-01.ehabvps.net",
         sshUser: "root", ramUsed: 128, ramLimit: 1024, diskUsed: 240, diskLimit: 1024000,
@@ -1277,9 +1279,9 @@ function createDefaultPlatform() {
 let platform = createDefaultPlatform();
 try {
   const savedP = JSON.parse(localStorage.getItem(PLATFORM_KEY) || "null");
-  if (savedP && savedP.users && savedP.users.admin) {
+  if (savedP && savedP.users && savedP.users.adin) {
     platform = { ...createDefaultPlatform(), ...savedP };
-    if (!platform.users.admin.passwordHash) platform.users.admin.passwordHash = "admin123";
+    if (!platform.users.adin.passwordHash) platform.users.adin.passwordHash = "adn123";
   }
 } catch (e) {}
 
@@ -1453,7 +1455,7 @@ $("#loginForm").onsubmit = async e => {
     return;
   }
   if (matchedUser.banned) {
-    errEl.textContent = "هذا الحساب محظور من الإدارة. تواصل مع الدعم @Y_20_20";
+    errEl.textContent = "هذا الحساب محظور من الإدارة.";
     errEl.classList.add("show");
     haptic("error");
     return;
@@ -1474,17 +1476,12 @@ $("#registerForm").onsubmit = async e => {
   okEl.classList.remove("show");
 
   const username = ($("#regUser").value || "").trim();
-  const email = ($("#regEmail").value || "").trim();
+  const email = ($("#regEmail").value || "").trim() || `${username}@ehabvps.local`;
   const pass = $("#regPass").value || "";
   const pass2 = $("#regPass2").value || "";
 
   if (!/^[A-Za-z0-9_.]{3,24}$/.test(username)) {
     errEl.textContent = "اسم المستخدم يجب أن يكون بين 3 و 24 حرفاً (أحرف إنجليزية / أرقام / _ / .).";
-    errEl.classList.add("show");
-    return;
-  }
-  if (!email.includes("@") || !email.includes(".")) {
-    errEl.textContent = "يرجى إدخال بريد إلكتروني صحيح.";
     errEl.classList.add("show");
     return;
   }
@@ -1557,7 +1554,7 @@ async function logoutUser() {
 window.EHAB_BOT_BRIDGE = {
   selectOrCreateServerFromBot: function(payload = {}) {
     const u = getCurrentUserObj();
-    const owner = (payload.owner || (u && u.username) || "admin").trim();
+    const owner = (payload.owner || (u && u.username) || "adin").trim();
     const rawName = (payload.name || payload.server_name || payload.folder || "").trim();
     if (!rawName) return { success: false, message: "اسم السيرفر مطلوب" };
     const kind = (payload.kind || payload.server_type || "python").toLowerCase();
@@ -1901,7 +1898,7 @@ async function openDeleteServerByNameModal() {
     toast("لا توجد خوادم لحذفها", "warn");
     return;
   }
-  const optionsHtml = list.map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.runtime)})</option>`).join("");
+  const optionsHtml = list.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.runtime)})</option>`).join("");
   openModal({
     title: "🗑️ حذف سيرفر بالاسم",
     html: `
@@ -2100,7 +2097,7 @@ async function handleServiceActivation(svcId) {
     if (!ok) return;
 
     if ((u.balance || 0) < svc.price) {
-      toast("رصيدك غير كافٍ لإتمام هذه الخدمة. يمكنك شحن الرصيد من قسم الفوترة أو التواصل مع @Y_20_20.", "err");
+      toast("رصيدك غير كافٍ لإتمام هذه الخدمة. يمكنك شحن الرصيد من قسم الفوترة.", "err");
       return;
     }
   }
@@ -2363,7 +2360,7 @@ function renderPortalSection(sec) {
           <td><span class="name-link" onclick="selectAndOpenConsole('${escapeAttr(s.id)}')">${escapeHtml(s.name)}</span></td>
           <td class="mono">${escapeHtml(s.runtime)}</td>
           <td>${stBadge}</td>
-          <td class="mono" style="font-size:11px"><a href="${escapeAttr(url)}" target="_blank" style="color:var(--royal-blue)">${escapeHtml(url)}</a></td>
+          <td class="mono" style="font-size:11px"><a href="${escapeHtml(url)}" target="_blank" style="color:var(--royal-blue)">${escapeHtml(url)}</a></td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap">
               <button class="btn-sm ok" onclick="serverControl('${escapeAttr(s.id)}','start')">▶ تشغيل</button>
@@ -2496,7 +2493,7 @@ function renderPortalSection(sec) {
           </div>
           <div>
             <label class="label">ملف التشغيل الرئيسي</label>
-            <input class="input mono" id="newSrvMain" value="${escapeAttr((RUNTIMES_CATALOG.find(x => x.id === selRt) || RUNTIMES_CATALOG[0]).main)}">
+            <input class="input mono" id="newSrvMain" value="${escapeHtml((RUNTIMES_CATALOG.find(x => x.id === selRt) || RUNTIMES_CATALOG[0]).main)}">
           </div>
         </div>
         <div style="margin-bottom:12px">
@@ -2531,7 +2528,7 @@ function renderPortalSection(sec) {
     }
 
     const srvOpts = visibleServers.map(s =>
-      `<option value="${escapeAttr(s.id)}" ${s.id === activeSrv.id ? "selected" : ""}>${escapeHtml(s.name)} (${escapeHtml(s.status)})</option>`
+      `<option value="${escapeHtml(s.id)}" ${s.id === activeSrv.id ? "selected" : ""}>${escapeHtml(s.name)} (${escapeHtml(s.status)})</option>`
     ).join("");
 
     const fileEntries = Object.entries(activeSrv.files || {});
@@ -2723,7 +2720,7 @@ function renderPortalSection(sec) {
       <div class="card">
         <h3>🔗 رابط الدعوة الخاص بك</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-          <input class="input mono" readonly value="${escapeAttr(refLink)}" style="flex:1">
+          <input class="input mono" readonly value="${escapeHtml(refLink)}" style="flex:1">
           <button class="btn-sm acc" onclick="copyTextSafe('${escapeAttr(refLink)}','تم نسخ رابط الدعوة ✅')">📋 نسخ الرابط</button>
         </div>
       </div>
@@ -2739,7 +2736,7 @@ function renderPortalSection(sec) {
           <h3>🌐 ${escapeHtml(s.name)}</h3>
           <p class="mono" style="color:var(--royal-blue);margin-bottom:10px">${escapeHtml(url)}</p>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <a class="btn-sm acc" href="${escapeAttr(url)}" target="_blank">فتح الرابط ↗</a>
+            <a class="btn-sm acc" href="${escapeHtml(url)}" target="_blank">فتح الرابط ↗</a>
             <button class="btn-sm" onclick="copyTextSafe('${escapeAttr(url)}','تم نسخ الرابط ✅')">📋 نسخ</button>
           </div>
         </div>
@@ -2787,7 +2784,7 @@ function renderPortalSection(sec) {
       <div class="sec-banner"><div><h2>👤 الملف الشخصي</h2><p>بيانات الحساب والصلاحيات.</p></div></div>
       <div class="card">
         <p><b>اسم المستخدم:</b> <span class="mono">${escapeHtml(u.username)}</span></p>
-        <p><b>البريد الإلكتروني:</b> <span class="mono">${escapeHtml(u.email || "-")}</span></p>
+        <p><b>رمز الحساب:</b> <span class="mono">${escapeHtml(u.email || "-")}</span></p>
         <p><b>الدور:</b> <b>${escapeHtml(u.role)}</b> · <b>الخطة:</b> <b>${escapeHtml(u.plan)}</b></p>
         <p><b>الرصيد:</b> <b>€${Number(u.balance || 0).toFixed(2)}</b></p>
       </div>
@@ -2852,7 +2849,7 @@ function renderPortalSection(sec) {
 
     container.innerHTML = `
       <div class="sec-banner">
-        <div><h2>🛟 الدعم الفني ومركز المساعدة</h2><p>أرسل تذكرة دعم أو تواصل مباشرة عبر <a href="https://t.me/Y_20_20" target="_blank" style="color:var(--accent)">@Y_20_20</a>.</p></div>
+        <div><h2>🛟 الدعم الفني ومركز المساعدة</h2><p>أرسل تذكرة دعم أو تواصل عبر لوحة الدعم الموحدة.</p></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <h3>📩 إرسال تذكرة دعم فني</h3>
@@ -2877,7 +2874,7 @@ function renderPortalSection(sec) {
         <td>${usr.banned ? `<span class="tag-pill tag-ban">محظور</span>` : `<span class="tag-pill tag-free">نشط</span>`}</td>
         <td>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
-            <button class="btn-sm ok" onclick="adminAdjustBalance('${escapeAttr(usr.username)}', 10)">+€10</button>
+            <button class="btn-sm ok" onclick="adminAdjustBalance('${escapeAttr(usr.username)}',10)">+€10</button>
             <button class="btn-sm ${usr.banned ? "ok" : "danger"}" onclick="adminToggleBanUser('${escapeAttr(usr.username)}')">${usr.banned ? "فك الحظر" : "حظر"}</button>
           </div>
         </td>
@@ -3074,6 +3071,7 @@ function triggerUploadFilesToServer(srvId) {
 $("#srvFileUploader").onchange = async e => {
   const files = [...(e.target.files || [])];
   const srvId = pendingUploadServerId || platform.selectedServerId;
+  pendingUploadServerId = null;
   if (!files.length || !srvId) return;
   const srv = platform.servers.find(s => s.id === srvId);
   if (!srv) return;
@@ -3222,7 +3220,6 @@ let dirtyTabs = new Set();
 let editor = null;
 let monacoReady = false;
 const models = new Map();
-let savedScrollTop = 0;
 
 function syncEditorWithActiveServer() {
   const srv = getActiveServer();
