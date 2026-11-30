@@ -6,8 +6,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#090909">
-<meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 <title>EHAB VPS — لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,26 +127,18 @@ body.light-mode .auth-ok{color:#065f46}
 }
 .btn:active,.btn-sm:active{transform:scale(.96)}
 .btn.btn-primary,.btn-sm.acc{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;width:auto}
-.btn-sm.ok{background:linear-gradient(135deg,#16a34a,#15803d);border-color:#22c55e;color:#fff}
-.btn-sm.warn{background:linear-gradient(135deg,#eab308,#ca8a04);border-color:#facc15;color:#111}
-.btn.btn-danger,.btn-sm.danger{background:linear-gradient(135deg,#dc2626,#991b1b);border-color:#ef4444;color:#fff}
-.btn-sm.info{background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#38bdf8;color:#fff}
-.btn-sm.purple{background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:#a855f7;color:#fff}
+.btn-sm.ok{background:rgba(74,222,128,.15);border-color:var(--ok);color:var(--ok)}
+body.light-mode .btn-sm.ok{color:#065f46;background:#ecfdf5}
+.btn-sm.warn{background:rgba(250,204,21,.15);border-color:var(--warn);color:var(--warn)}
+body.light-mode .btn-sm.warn{color:#92400e;background:#fffbeb}
+.btn.btn-danger,.btn-sm.danger{background:rgba(239,68,68,.15);border-color:var(--danger);color:var(--danger)}
 .btn-mini{padding:7px 10px;border-radius:10px;font-size:11px}
-
-.dev-icon-btn{
-  width:32px;height:32px;border-radius:9px;
-  display:inline-flex;align-items:center;justify-content:center;
-  background:var(--panel2);border:1px solid var(--border);
-  font-size:15px;text-decoration:none;transition:.14s;
-}
-.dev-icon-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
 
 .auth-foot{
   margin-top:16px;padding-top:12px;border-top:1px solid var(--border);
   font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6;
-  display:flex;align-items:center;justify-content:center;gap:10px;
 }
+.auth-foot a{color:var(--accent);text-decoration:none;font-weight:700}
 
 .portal-top{
   height:52px;flex:none;
@@ -252,11 +242,11 @@ body.light-mode .auth-ok{color:#065f46}
 body.light-mode .tag-free,body.light-mode .tag.ok,body.light-mode .pill.running{color:#065f46;background:#ecfdf5}
 .tag-paid,.tag.mid,.pill.installing{background:rgba(250,204,21,.14);color:var(--warn);border-color:rgba(250,204,21,.35)}
 body.light-mode .tag-paid,body.light-mode .tag.mid{color:#800020;background:#fff1f2;border-color:#fecdd3}
-.tag-run{background:rgba(74,222,128,.14);color:var(--ok);border-color:rgba(74,222,128,.35)}
-.tag-boot{background:rgba(56,189,248,.16);color:var(--info);border-color:rgba(56,189,248,.45)}
-.tag-stop,.pill.offline{background:rgba(139,139,139,.15);color:var(--muted);border-color:var(--border)}
-.tag-ban,.tag.bad,.pill.banned,.svc-badge.paid{background:rgba(239,68,68,.15);color:var(--danger);border-color:rgba(239,68,68,.35)}
-.tag-pro{background:rgba(168,85,247,.16);color:#c084fc;border-color:rgba(168,85,247,.4)}
+.tag-run{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
+.tag-boot{background:rgba(56,189,248,.16);color:var(--info);border:1px solid rgba(56,189,248,.45)}
+.tag-stop,.pill.offline{background:rgba(139,139,139,.15);color:var(--muted);border:1px solid var(--border)}
+.tag-ban,.tag.bad,.pill.banned,.svc-badge.paid{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.35)}
+.tag-pro{background:rgba(168,85,247,.16);color:#c084fc;border:1px solid rgba(168,85,247,.4)}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 
 .countdown-banner{
@@ -344,26 +334,6 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
 .stat b{display:block;margin-top:2px;font-size:12.5px}
 .name-link{color:var(--royal-blue);font-weight:800;cursor:pointer}
 .name-link:hover{text-decoration:underline}
-
-.storage-file-card{
-  background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;
-  cursor:pointer;transition:.15s;
-}
-.storage-file-card:hover,.storage-file-card.active-file{
-  border-color:var(--accent);background:rgba(230,57,70,.08);
-}
-.storage-bottom-bar{
-  position:sticky;bottom:0;z-index:18;
-  background:var(--panel);border:2px solid var(--accent);border-radius:14px;
-  padding:12px 14px;margin-top:14px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  box-shadow:0 -8px 28px var(--shadow);
-}
-
-.paid-gate-box{
-  background:linear-gradient(135deg,rgba(230,57,70,.16),rgba(15,61,122,.22));
-  border:2px solid var(--accent);border-radius:16px;padding:22px;margin-bottom:18px;
-}
 
 #app{
   height:100%;
@@ -463,12 +433,13 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
 .treeItem .caret{font-size:9px;width:12px;text-align:center;color:var(--muted);flex:none}
 .treeChildren{padding-inline-start:14px}
 
-.drawerFooter{flex:none;display:flex;flex-direction:row;justify-content:center;gap:12px;padding:10px 12px;border-top:1px solid var(--border);background:var(--panel2)}
+.drawerFooter{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--panel2)}
 .linkBtn{
-  display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 12px;
   border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);
-  font-size:18px;text-decoration:none;
+  font-size:13px;font-weight:700;text-decoration:none;
 }
+.linkBtn .lb-sub{font-size:11px;color:var(--muted);font-weight:500;direction:ltr}
 
 #outlineList{flex:1;overflow-y:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
 .outItem{
@@ -576,7 +547,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.ok{background:linear-gradient(135deg,#16a34a,#15803d)}
-#toast.warn{background:linear-gradient(135deg,#eab308,#ca8a04);color:#111}
+#toast.warn{background:linear-gradient(135deg,#eab308,#ca8a04)}
 #toast.err{background:linear-gradient(135deg,#dc2626,#991b1b)}
 
 #findBar{
@@ -658,30 +629,29 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
     <div class="auth-card">
       <div class="auth-brand">
         <div class="auth-logo">𝗘𝗛<span>𝗔</span>𝗕 VPS</div>
-        <span class="auth-badge">🛡️ نظام محمي · مدفوع</span>
+        <span class="auth-badge">🏠 تسجيل الدخول</span>
       </div>
       <h1 class="auth-title">🏠 تسجيل الدخول — HOST 𝗘𝗛𝗔𝗕</h1>
-      <p class="auth-sub">منصة استضافة محمية ومدفوعة · الوصول الكامل للأدمن والمشتركين المعتمدين.</p>
+      <p class="auth-sub">سجّل الدخول إلى حسابك لإدارة خوادمك وملفاتك وخدماتك.</p>
 
       <div class="auth-info-box">
-        🔒 <b>نظام الحماية والتخزين عبر البوت:</b><br>
-        <span style="color:var(--muted)">جميع الطلبات والملفات تمر عبر البوت ولا تُعتمد إلا بموافقة الأدمن الرسمي.</span>
+        🔑 <b>حساب الأدمن الافتراضي:</b> اسم المستخدم <span class="mono">admin</span> · كلمة المرور <span class="mono">admin123</span><br>
+        <span style="color:var(--muted)">صلاحيات الأدمن مقتصرة على المشرفين · تواصل: @Y_20_20</span>
       </div>
 
       <div id="loginErr" class="auth-err"></div>
       <div id="loginOk" class="auth-ok"></div>
 
-      <form id="loginForm" novalidate autocomplete="off">
-        <input type="hidden" id="loginCsrf" name="csrf_token">
+      <form id="loginForm" novalidate>
         <div class="row" style="display:block">
           <label class="label">اسم المستخدم</label>
-          <input class="input mono" id="loginUser" placeholder="اسم المستخدم" autocomplete="username" maxlength="32" required>
+          <input class="input mono" id="loginUser" placeholder="اسم المستخدم" autocomplete="username" required>
         </div>
         <div class="row" style="display:block">
           <label class="label">كلمة المرور</label>
-          <input class="input mono" id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" maxlength="64" required>
+          <input class="input mono" id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
         </div>
-        <button type="submit" class="btn-primary" id="loginSubmitBtn">🔐 دخول آمن</button>
+        <button type="submit" class="btn-primary" id="loginSubmitBtn">🔐 دخول</button>
       </form>
 
       <div style="margin-top:10px">
@@ -689,8 +659,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       </div>
 
       <div class="auth-foot">
-        <a class="dev-icon-btn" href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer" aria-label="Developer">🤖</a>
-        <a class="dev-icon-btn" href="https://t.me/Aehabbb" target="_blank" rel="noopener noreferrer" aria-label="Updates">📢</a>
+        استخدم بيانات حسابك للدخول · تواصل <a href="https://t.me/Y_20_20" target="_blank" rel="noopener">@Y_20_20</a> · قناة التحديثات <a href="https://t.me/Aehabbb" target="_blank" rel="noopener">@Aehabbb</a>
       </div>
     </div>
   </div>
@@ -705,34 +674,33 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
         <span class="auth-badge">✨ إنشاء حساب</span>
       </div>
       <h1 class="auth-title">✨ إنشاء حساب جديد</h1>
-      <p class="auth-sub">سجّل حسابك الآن — يتم إرسال طلب التفعيل والملفات عبر البوت للأدمن الرسمي.</p>
+      <p class="auth-sub">سجّل حسابك الآن للوصول إلى لوحة التحكم، إنشاء السيرفرات، وإدارة المشاريع في مكان واحد.</p>
 
       <div class="auth-info-box">
-        • الاستضافة <b>مدفوعة ومحمية</b> (الأدمن الرسمي يملك صلاحية كاملة ومجانية).<br>
-        • التخزين معزول ومقسّم لكل مستخدم ويُدار بالكامل عبر البوت.<br>
-        • للتواصل مع الإدارة استخدم أيقونات الدعم بالأسفل.
+        • المستخدم العادي يحصل على <b>سيرفرات مجانية + 1000 جيجا</b> فور التسجيل.<br>
+        • المستخدم المميز <b>PRO / Premium</b> يحصل على موارد مضاعفة بدون إيقاف تلقائي.<br>
+        • لزيادة الحد أو الترقية تواصل على تيليجرام: <b>@Y_20_20</b>
       </div>
 
       <div id="regErr" class="auth-err"></div>
       <div id="regOk" class="auth-ok"></div>
 
-      <form id="registerForm" novalidate autocomplete="off">
-        <input type="hidden" id="regCsrf" name="csrf_token">
+      <form id="registerForm" novalidate>
         <div class="row" style="display:block">
           <label class="label">اسم المستخدم (3 - 24 حرفاً / أرقام / _ / .)</label>
-          <input class="input mono" id="regUser" placeholder="username" autocomplete="username" maxlength="24" required>
+          <input class="input mono" id="regUser" placeholder="username" autocomplete="username" required>
         </div>
         <div class="row" style="display:block">
           <label class="label">البريد الإلكتروني</label>
-          <input class="input mono" id="regEmail" type="email" placeholder="user@example.com" autocomplete="email" maxlength="64" required>
+          <input class="input mono" id="regEmail" type="email" placeholder="user@example.com" autocomplete="email" required>
         </div>
         <div class="row" style="display:block">
           <label class="label">كلمة المرور (6 أحرف فأكثر)</label>
-          <input class="input mono" id="regPass" type="password" placeholder="••••••" autocomplete="new-password" maxlength="64" required>
+          <input class="input mono" id="regPass" type="password" placeholder="••••••" autocomplete="new-password" required>
         </div>
         <div class="row" style="display:block">
           <label class="label">تأكيد كلمة المرور</label>
-          <input class="input mono" id="regPass2" type="password" placeholder="••••••" autocomplete="new-password" maxlength="64" required>
+          <input class="input mono" id="regPass2" type="password" placeholder="••••••" autocomplete="new-password" required>
         </div>
         <button type="submit" class="btn-primary" id="regSubmitBtn">✨ إنشاء الحساب</button>
       </form>
@@ -742,8 +710,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       </div>
 
       <div class="auth-foot">
-        <a class="dev-icon-btn" href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer" aria-label="Support">💬</a>
-        <a class="dev-icon-btn" href="https://t.me/Aehabbb" target="_blank" rel="noopener noreferrer" aria-label="Channel">📢</a>
+        تواصل مع الدعم الفني: <a href="https://t.me/Y_20_20" target="_blank" rel="noopener">@Y_20_20</a> · قناة التحديثات: <a href="https://t.me/Aehabbb" target="_blank" rel="noopener">@Aehabbb</a>
       </div>
     </div>
   </div>
@@ -767,8 +734,8 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       <button class="btn-sm acc" onclick="openQuickNewServerModal()">➕ سيرفر جديد</button>
       <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ محرر الأكواد</button>
       <button class="btn-sm danger" onclick="openDeleteServerByNameModal()">🗑️ حذف سيرفر</button>
-      <button class="btn-sm purple" id="topAdminBtn" style="display:none" onclick="navigatePortal('admin')">🛡️ لوحة الأدمن</button>
-      <a class="dev-icon-btn" href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer" aria-label="Support">💬</a>
+      <button class="btn-sm" id="topAdminBtn" style="display:none" onclick="navigatePortal('admin')">🛡️ لوحة الأدمن</button>
+      <a class="btn-sm" href="https://t.me/Y_20_20" target="_blank" rel="noopener">📩 @Y_20_20</a>
       <span class="pill-stat" id="topBalancePill">💰 €0.00</span>
       <button class="icon" id="themeToggleBtn" title="تبديل السمة الفاتحة / الداكنة">🌓</button>
       <button class="btn-sm" onclick="logoutUser()">🚪 خروج</button>
@@ -782,8 +749,8 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
     <button class="btn-sm" onclick="navigatePortal('create-server')">➕ إنشاء خادم</button>
     <button class="btn-sm" onclick="navigatePortal('console')">📟 الكونسول والملفات</button>
     <button class="btn-sm" onclick="navigatePortal('services')">🛒 الخدمات</button>
-    <button class="btn-sm" onclick="navigatePortal('billing')">👑 الاشتراك المدفوع و PRO</button>
-    <button class="btn-sm" onclick="navigatePortal('free-claims')">🎁 المطالبات</button>
+    <button class="btn-sm" onclick="navigatePortal('billing')">👑 الفوترة و PRO</button>
+    <button class="btn-sm" onclick="navigatePortal('free-claims')">🎁 المطالبات المجانية</button>
     <button class="btn-sm" onclick="navigatePortal('websites')">🌐 مواقع الويب</button>
     <button class="btn-sm" onclick="navigatePortal('github')">🐙 GitHub</button>
     <button class="btn-sm" onclick="navigatePortal('ai')">🤖 الذكاء الاصطناعي</button>
@@ -799,7 +766,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
       <button class="rail-btn" data-sec="create-server" onclick="navigatePortal('create-server')" title="إنشاء خادم">➕<span>إنشاء</span></button>
       <button class="rail-btn" data-sec="console" onclick="navigatePortal('console')" title="الكونسول والملفات">📟<span>الكونسول</span></button>
       <button class="rail-btn" data-sec="services" onclick="navigatePortal('services')" title="الخدمات">🛒<span>الخدمات</span></button>
-      <button class="rail-btn" data-sec="billing" onclick="navigatePortal('billing')" title="الاشتراك وPRO">👑<span>PRO</span></button>
+      <button class="rail-btn" data-sec="billing" onclick="navigatePortal('billing')" title="الفوترة وPRO">👑<span>PRO</span></button>
       <button class="rail-btn" data-sec="support" onclick="navigatePortal('support')" title="الدعم الفني">🛟<span>الدعم</span></button>
     </nav>
 
@@ -823,10 +790,10 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
     <div class="nav-sec-title">التنقل الرئيسي</div>
     <button class="nav-item" data-nav="home" onclick="navigatePortal('home');closeAllDrawers()"><span class="ni-ico">🏠</span><span>الرئيسية الكلاسيكية</span></button>
     <button class="nav-item" data-nav="dashboard" onclick="navigatePortal('dashboard');closeAllDrawers()"><span class="ni-ico">📊</span><span>لوحة تحكم</span></button>
-    <button class="nav-item" data-nav="services" onclick="navigatePortal('services');closeAllDrawers()"><span class="ni-ico">🛒</span><span>الخدمات (بإدارة البوت)</span></button>
-    <button class="nav-item" data-nav="billing" onclick="navigatePortal('billing');closeAllDrawers()"><span class="ni-ico">👑</span><span>الفوترة والاشتراك المدفوع</span></button>
+    <button class="nav-item" data-nav="services" onclick="navigatePortal('services');closeAllDrawers()"><span class="ni-ico">🛒</span><span>الخدمات المجانية والمدفوعة</span></button>
+    <button class="nav-item" data-nav="billing" onclick="navigatePortal('billing');closeAllDrawers()"><span class="ni-ico">👑</span><span>الفوترة وخطط PRO</span></button>
     <button class="nav-item" data-nav="friends" onclick="navigatePortal('friends');closeAllDrawers()"><span class="ni-ico">👥</span><span>الأصدقاء والدعوات</span></button>
-    <button class="nav-item" data-nav="free-claims" onclick="navigatePortal('free-claims');closeAllDrawers()"><span class="ni-ico">🎁</span><span>المطالبات</span></button>
+    <button class="nav-item" data-nav="free-claims" onclick="navigatePortal('free-claims');closeAllDrawers()"><span class="ni-ico">🎁</span><span>المطالبات المجانية</span></button>
 
     <div class="nav-sec-title">الخوادم والتطوير</div>
     <button class="nav-item" data-nav="servers" onclick="navigatePortal('servers');closeAllDrawers()"><span class="ni-ico">🖥️</span><span>خوادمك</span><span class="ni-badge" id="drawerSrvCount">0</span></button>
@@ -843,7 +810,7 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
     <button class="nav-item" data-nav="ai" onclick="navigatePortal('ai');closeAllDrawers()"><span class="ni-ico">🤖</span><span>اتصالات الذكاء الاصطناعي</span></button>
     <button class="nav-item" data-nav="invoices" onclick="navigatePortal('invoices');closeAllDrawers()"><span class="ni-ico">🧾</span><span>الفواتير</span></button>
     <button class="nav-item" data-nav="support" onclick="navigatePortal('support');closeAllDrawers()"><span class="ni-ico">🛟</span><span>الدعم الفني ومركز المساعدة</span></button>
-    <button class="nav-item" id="drawerAdminItem" style="display:none" data-nav="admin" onclick="navigatePortal('admin');closeAllDrawers()"><span class="ni-ico">🛡️</span><span>لوحة الأدمن والتخزين</span></button>
+    <button class="nav-item" id="drawerAdminItem" style="display:none" data-nav="admin" onclick="navigatePortal('admin');closeAllDrawers()"><span class="ni-ico">🛡️</span><span>لوحة الأدمن</span></button>
   </div>
 
   <div class="nav-foot">
@@ -919,8 +886,12 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
   </div>
   <div id="tree"></div>
   <div class="drawerFooter">
-    <a class="linkBtn" href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer" aria-label="Bot">🤖</a>
-    <a class="linkBtn" href="https://t.me/Aehabbb" target="_blank" rel="noopener noreferrer" aria-label="Updates">📢</a>
+    <a class="linkBtn" href="https://t.me/Y_20_20" target="_blank" rel="noopener">
+      <span>🤖</span><span>بوت الاستضافة</span><span class="lb-sub">@Y_20_20</span>
+    </a>
+    <a class="linkBtn" href="https://t.me/Aehabbb" target="_blank" rel="noopener">
+      <span>📢</span><span>قناة التحديثات</span><span class="lb-sub">@Aehabbb</span>
+    </a>
   </div>
 </aside>
 
@@ -960,18 +931,10 @@ table.nx-table tr:hover td,table.table tr:hover td{background:rgba(59,130,246,.0
 <div id="toast"></div>
 <input type="file" id="fileImporter" multiple hidden>
 <input type="file" id="srvFileUploader" multiple hidden>
-<input type="hidden" id="supportHiddenEndpoint" data-route="support_relay" value="">
 
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-
-/* ==================== إعدادات الربط مع البايثون والبوت ==================== */
-const BOT_CONFIG = Object.freeze({
-  ADMIN_USERNAME: "admin",
-  ADMIN_PASSWORD_RAW: "Y_20_20",
-  PAID_PLATFORM_ENABLED: true
-});
 
 /* ==================== شاشة التحميل التمهيدية ==================== */
 (function initBootLoader() {
@@ -1020,7 +983,7 @@ const toast = (m, type = "") => {
   el.textContent = m;
   el.className = "show " + type;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2900);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
 };
 
 function escapeHtml(s) {
@@ -1032,33 +995,6 @@ function escapeAttr(s) {
   return escapeHtml(s).replace(/\\/g, "\\\\");
 }
 
-function sanitizeSafePath(rawPath) {
-  const cleaned = String(rawPath || "")
-    .replace(/\\/g, "/")
-    .replace(/\.\.+/g, "")
-    .replace(/^\/+/, "")
-    .replace(/[^a-zA-Z0-9._\-/]/g, "_");
-  return cleaned || "main.py";
-}
-
-function generateCsrfToken() {
-  let tok = sessionStorage.getItem("ehab_csrf_token");
-  if (!tok) {
-    const arr = new Uint8Array(24);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(arr);
-      tok = Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
-    } else {
-      tok = Math.random().toString(36).slice(2) + Date.now().toString(36);
-    }
-    sessionStorage.setItem("ehab_csrf_token", tok);
-  }
-  if ($("#loginCsrf")) $("#loginCsrf").value = tok;
-  if ($("#regCsrf")) $("#regCsrf").value = tok;
-  return tok;
-}
-generateCsrfToken();
-
 function copyTextSafe(text, msg = "تم النسخ إلى الحافظة ✅") {
   if (!navigator.clipboard || !navigator.clipboard.writeText) {
     toast("تعذر الوصول للحافظة", "warn");
@@ -1069,7 +1005,7 @@ function copyTextSafe(text, msg = "تم النسخ إلى الحافظة ✅") {
     .catch(() => toast("تعذر النسخ", "err"));
 }
 
-/* ==================== محرك الاتصال الموحد (API + Bot Sync) ==================== */
+/* ==================== محرك الاتصال الموحد (API + Local Fallback) ==================== */
 let authToken = localStorage.getItem("ehab_auth_token") || "";
 const SYNC_CHANNEL_NAME = "EHAB_HOST_SYNC_CHANNEL_V1";
 const BOT_BRIDGE_KEY = "EHAB_BOT_SYNC_EVENT_V1";
@@ -1092,13 +1028,8 @@ function buildGeneratedUrl(folder) {
 }
 
 async function apiRequest(path, method = "GET", body = null) {
-  const headers = {
-    "Content-Type": "application/json",
-    "X-Requested-With": "XMLHttpRequest",
-    "X-CSRF-Token": generateCsrfToken()
-  };
+  const headers = { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" };
   if (authToken) headers["Authorization"] = "Bearer " + authToken;
-  if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
   const opts = { method, headers, credentials: "same-origin" };
   if (body !== null) opts.body = JSON.stringify(body);
   const res = await fetch(path, opts);
@@ -1107,57 +1038,6 @@ async function apiRequest(path, method = "GET", body = null) {
     throw new Error(data.detail || data.message || data.error || "خطأ في الاتصال بالخادم");
   }
   return data;
-}
-
-async function dispatchToBotForApproval(eventPayload) {
-  const u = getCurrentUserObj();
-  const reqId = "REQ-" + Date.now() + "-" + Math.floor(100 + Math.random() * 899);
-  const record = {
-    id: reqId,
-    owner: (u && u.username) || eventPayload.owner || "guest",
-    type: eventPayload.type || "storage_upload",
-    title: eventPayload.title || "طلب جديد",
-    serverId: eventPayload.serverId || "",
-    serverName: eventPayload.serverName || "",
-    fileName: eventPayload.fileName || "",
-    fileSize: eventPayload.fileSize || 0,
-    fileContent: eventPayload.fileContent || "",
-    runtime: eventPayload.runtime || "python",
-    price: Number(eventPayload.price || 0),
-    url: eventPayload.url || "",
-    botTarget: BOT_CONFIG.ADMIN_PASSWORD_RAW,
-    adminUser: BOT_CONFIG.ADMIN_USERNAME,
-    status: (u && u.role === "admin") ? "approved" : "pending_admin",
-    createdAt: new Date().toISOString()
-  };
-
-  platform.botQueue = platform.botQueue || [];
-  platform.botQueue.unshift(record);
-  savePlatform();
-
-  if (location.protocol.startsWith("http")) {
-    try {
-      await apiRequest("/api/bot/notify", "POST", record);
-    } catch (_) {}
-  }
-
-  try {
-    if (tg && typeof tg.sendData === "function") {
-      tg.sendData(JSON.stringify({
-        action: "admin_approval_request",
-        bot: BOT_CONFIG.ADMIN_PASSWORD_RAW,
-        admin: BOT_CONFIG.ADMIN_USERNAME,
-        request_id: record.id,
-        owner: record.owner,
-        type: record.type,
-        title: record.title,
-        file_name: record.fileName,
-        url: record.url
-      }));
-    }
-  } catch (_) {}
-
-  return record;
 }
 
 function openModal({ title, html, actions }) {
@@ -1273,8 +1153,8 @@ $("#outlineBtn").onclick = () => { updateOutline(); openDrawer("#outline"); };
 $("#outlineClose").onclick = closeAllDrawers;
 $("#outlineRefresh").onclick = () => { updateOutline(); toast("تم تحديث البنية"); };
 
-/* ==================== قاعدة البيانات الموحدة وتقسيم التخزين ==================== */
-const PLATFORM_KEY = "ehab_vps_unified_db_v4";
+/* ==================== قاعدة البيانات الموحدة ==================== */
+const PLATFORM_KEY = "ehab_vps_unified_db_v3";
 
 const RUNTIMES_CATALOG = [
   { id: "python", icon: "🐍", name: "Python", desc: "البوتات والسكريبتات", main: "main.py", starter: "import time\nprint('EHAB VPS Python Bot Started!')\nwhile True:\n    time.sleep(60)\n" },
@@ -1289,54 +1169,53 @@ const RUNTIMES_CATALOG = [
 ];
 
 const DATABASES_CATALOG = [
-  { id: "sqlite", icon: "🗄️", name: "SQLite3 (Bot DB)", desc: "قاعدة بيانات مدمجة وسريعة للبوتات", main: "database.py", runtime: "python", starter: "import sqlite3\nconn = sqlite3.connect('bot_storage.db')\nconn.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)')\nconn.commit()\nprint('SQLite3 Bot Storage Connected ✅')\n" },
-  { id: "mongodb", icon: "🍃", name: "MongoDB", desc: "قاعدة بيانات مستندات السحابية", main: "mongo_connect.py", runtime: "python", starter: "# MongoDB Connection Config\nMONGO_URI = 'mongodb://127.0.0.1:27017/ehab_bot'\nprint('MongoDB Ready:', MONGO_URI)\n" },
-  { id: "redis", icon: "🟥", name: "Redis", desc: "التخزين المؤقت وقوائم الانتظار", main: "redis_cache.py", runtime: "python", starter: "# Redis Cache Config\nREDIS_URL = 'redis://127.0.0.1:6379/0'\nprint('Redis Cache Ready:', REDIS_URL)\n" },
-  { id: "postgres", icon: "🐘", name: "PostgreSQL", desc: "قاعدة SQL علائقية متقدمة", main: "postgres_db.py", runtime: "python", starter: "# PostgreSQL Config\nPG_DSN = 'postgresql://ehab:secret@127.0.0.1:5432/ehab_db'\nprint('PostgreSQL Ready:', PG_DSN)\n" },
-  { id: "mysql", icon: "🐬", name: "MySQL / MariaDB", desc: "قاعدة بيانات علائقية للمواقع والبوتات", main: "mysql_db.py", runtime: "python", starter: "# MySQL Config\nMYSQL_HOST = '127.0.0.1'\nMYSQL_PORT = 3306\nprint('MySQL Ready')\n" }
+  { id: "mongodb", icon: "🍃", name: "MongoDB", desc: "قاعدة بيانات مستندات", main: "mongo.conf", starter: "port: 27017\nbindIp: 127.0.0.1\n" },
+  { id: "redis", icon: "🟥", name: "Redis", desc: "التخزين المؤقت وقوائم الانتظار", main: "redis.conf", starter: "port 6379\nmaxmemory 256mb\n" },
+  { id: "postgres", icon: "🐘", name: "PostgreSQL", desc: "قاعدة SQL علائقية", main: "postgresql.conf", starter: "listen_addresses = 'localhost'\nport = 5432\n" },
+  { id: "mysql", icon: "🐬", name: "MySQL / MariaDB", desc: "قاعدة بيانات علائقية", main: "my.cnf", starter: "[mysqld]\nport=3306\n" }
 ];
 
 const SERVICES_CATALOG = [
   {
-    id: "paid-py-bot", badge: "مدفوع · €1.50", free: false, price: 1.5,
-    title: "قالب بوت بايثون احترافي (PY)",
-    desc: "ينشئ مشروع بايثون بملف تشغيل main.py مع تخزين البوت وموافقة الأدمن.",
-    btn: "طلب تفعيل بوت بايثون (PY)", runtime: "python", mainFile: "main.py",
-    code: "# قالب بوت تيليجرام بايثون - EHAB VPS\nimport os\nimport time\n\nTOKEN = os.getenv('BOT_TOKEN', '')\n\ndef start_bot():\n    print('🚀 تم تشغيل بوت بايثون بنجاح على EHAB VPS')\n    while True:\n        time.sleep(30)\n\nif __name__ == '__main__':\n    start_bot()\n"
+    id: "free-py-bot", badge: "مجاني", free: true, price: 0,
+    title: "قالب بوت بايثون جاهز (PY)",
+    desc: "ينشئ مشروع بايثون بملف تشغيل main.py جاهز للتشغيل الفوري بدون رسوم.",
+    btn: "تفعيل الخدمة المجانية (PY)", runtime: "python", mainFile: "main.py",
+    code: "# قالب بوت تيليجرام بايثون جاهز - EHAB VPS\nimport os\nimport time\n\nTOKEN = os.getenv('BOT_TOKEN', '')\n\ndef start_bot():\n    print('🚀 تم تشغيل بوت بايثون بنجاح على EHAB VPS')\n    while True:\n        time.sleep(30)\n\nif __name__ == '__main__':\n    start_bot()\n"
   },
   {
-    id: "paid-js-srv", badge: "مدفوع · €1.50", free: false, price: 1.5,
-    title: "قالب سيرفر Node.js احترافي (JS)",
-    desc: "ينشئ مشروع جافا سكريبت بملف تشغيل index.js مع ربط البوت والتخزين.",
-    btn: "طلب تفعيل سيرفر (JS)", runtime: "nodejs", mainFile: "index.js",
-    code: "// قالب سيرفر Node.js - EHAB VPS\nconst http = require('http');\nconst PORT = process.env.PORT || 3000;\n\nhttp.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify({ status: 'online', host: 'EHAB VPS' }));\n}).listen(PORT, () => console.log('Server running on port ' + PORT));\n"
+    id: "free-js-srv", badge: "مجاني", free: true, price: 0,
+    title: "قالب سيرفر Node.js جاهز (JS)",
+    desc: "ينشئ مشروع جافا سكريبت بملف تشغيل index.js جاهز للتشغيل الفوري بدون رسوم.",
+    btn: "تفعيل الخدمة المجانية (JS)", runtime: "nodejs", mainFile: "index.js",
+    code: "// قالب سيرفر Node.js جاهز - EHAB VPS\nconst http = require('http');\nconst PORT = process.env.PORT || 3000;\n\nhttp.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify({ status: 'online', host: 'EHAB VPS' }));\n}).listen(PORT, () => console.log('Server running on port ' + PORT));\n"
   },
   {
-    id: "paid-py-host", badge: "مدفوع · €2.00", free: false, price: 2.0,
-    title: "استضافة بايثون وبوتات 24/7 (Python)",
+    id: "paid-py-host", badge: "مدفوع · €1.50", free: false, price: 1.5,
+    title: "استضافة بايثون وبوتات (Python)",
     desc: "تشغيل سكريبتات وبوتات بايثون مع تثبيت تلقائي للمكتبات وحفظ السجلات.",
-    btn: "طلب الاستضافة المدفوعة", runtime: "python", mainFile: "main.py",
+    btn: "طلب الخدمة المدفوعة", runtime: "python", mainFile: "main.py",
     code: "# استضافة بايثون مُدارة - EHAB VPS\nprint('Python Managed Hosting Active ✅')\n"
   },
   {
     id: "paid-files-host", badge: "مدفوع · €2.00", free: false, price: 2.0,
     title: "استضافة HTML / JavaScript / Node",
     desc: "استضافة ملفات .js و .html وتطبيقات الويب مع إدارة الملفات والوصول الفوري.",
-    btn: "طلب الاستضافة المدفوعة", runtime: "nodejs", mainFile: "index.html",
+    btn: "طلب الخدمة المدفوعة", runtime: "nodejs", mainFile: "index.html",
     code: "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head><meta charset=\"UTF-8\"><title>موقعي على EHAB VPS</title></head>\n<body><h1>مرحباً بك في استضافة EHAB VPS 🚀</h1></body>\n</html>\n"
   },
   {
     id: "paid-web-logs", badge: "مدفوع · €2.50", free: false, price: 2.5,
     title: "استضافة PHP ومواقع ويب متكاملة",
     desc: "تشغيل مشاريع PHP ومواقع ويب مع إدارة الملفات والسجلات والمراقبة المستمرة.",
-    btn: "طلب الاستضافة المدفوعة", runtime: "php", mainFile: "index.php",
+    btn: "طلب الخدمة المدفوعة", runtime: "php", mainFile: "index.php",
     code: "<?php\necho '<h1>EHAB VPS Web Hosting</h1>';\n"
   },
   {
     id: "paid-custom-route", badge: "مدفوع · €3.00", free: false, price: 3.0,
     title: "طلب موقع إلكتروني وربط مسار مخصص",
     desc: "تجهيز مسار موقع إلكتروني وملفاته وضبط الإعدادات الخاصة به على /web/<order_id>.",
-    btn: "طلب المسار المخصص", runtime: "nodejs", mainFile: "app.js", customRoute: true,
+    btn: "طلب الخدمة المدفوعة", runtime: "nodejs", mainFile: "app.js", customRoute: true,
     code: "// مسار مخصص على EHAB VPS\nconsole.log('Custom Domain & Route Configured!');\n"
   }
 ];
@@ -1350,75 +1229,35 @@ function createDefaultPlatform() {
     lastAutoBuiltServerId: "srv-core-01",
     selectedCreateRuntime: "python",
     dayMode: false,
-    adminShowStorage: false,
-    adminSelectedStorageKey: null,
-    loginAttempts: { count: 0, lockedUntil: 0 },
     poll: {
-      question: "ما رأيك في أداء سرعة تشغيل البوتات والتخزين الفوري؟",
-      endsAt: "مستمر طوال الموسم",
+      question: "Do you guys think Santa Claus is real? (serious question)",
+      endsAt: "ينتهي في الأحد، 27 ديسمبر",
       selectedOption: null,
       hasVoted: false,
-      votes: { Yes: 540, No: 18 }
+      votes: { Yes: 412, No: 689 }
     },
     users: {
-      [BOT_CONFIG.ADMIN_USERNAME]: {
-        username: BOT_CONFIG.ADMIN_USERNAME,
-        email: "admin@ehabvps.io",
-        passwordHash: "admin123",
-        role: "admin",
-        plan: "pro",
-        paidActive: true,
-        banned: false,
-        balance: 999.00,
-        storageQuotaMB: 1024000,
-        storageUsedMB: 240,
-        extraSlots: 10,
-        extraBackups: 10,
-        claimsCount: 0,
-        proExpires: "2028-01-01",
-        createdAt: now,
-        aiProviders: { OpenAI: true, Gemini: true, Claude: true, DeepSeek: true },
+      admin: {
+        username: "admin", email: "admin@ehabvps.io", passwordHash: "admin123",
+        role: "admin", plan: "pro", banned: false, balance: 25.00,
+        extraSlots: 0, extraBackups: 5, claimsCount: 0, proExpires: "2027-01-01",
+        createdAt: now, aiProviders: { OpenAI: true, Gemini: true, Claude: false, DeepSeek: true },
         githubConnected: true
       }
     },
-    userStoragePartitions: {
-      [BOT_CONFIG.ADMIN_USERNAME]: {
-        quotaMB: 1024000,
-        usedMB: 240,
-        active: true,
-        files: {
-          "ehab_core_01/main.py": {
-            serverId: "srv-core-01",
-            serverName: "ehab-main-bot",
-            fileName: "main.py",
-            owner: BOT_CONFIG.ADMIN_USERNAME,
-            approved: true,
-            sizeBytes: 210,
-            updatedAt: now
-          }
-        }
-      }
-    },
-    botQueue: [],
     servers: [
       {
-        id: "srv-core-01", folder: "ehab_core_01", name: "ehab-main-bot", owner: BOT_CONFIG.ADMIN_USERNAME,
+        id: "srv-core-01", folder: "ehab_core_01", name: "ehab-main-bot", owner: "admin",
         runtime: "python", desc: "خادم تشغيل البوتات والخدمات الأساسي", status: "running",
-        approved: true, storageActive: true,
         bootSeconds: 5, mainFile: "main.py", node: "eu-frankfurt-01.ehabvps.net",
-        sshUser: "root", ramUsed: 128, ramLimit: 2048, diskUsed: 240, diskLimit: 1024000,
-        cpuUsed: "4.2%", cpuLimit: "60%",
+        sshUser: "root", ramUsed: 128, ramLimit: 1024, diskUsed: 240, diskLimit: 1024000,
+        cpuUsed: "4.2%", cpuLimit: "35%",
         netIn: "12.4 MB", netOut: "28.1 MB", domain: "core.ehabvps.app",
         generatedUrl: buildGeneratedUrl("ehab_core_01"),
         files: {
           "main.py": "# الخادم الأساسي لمنصة EHAB VPS\nimport time\n\ndef run():\n    print('[EHAB] Server initialized and active ✅')\n    while True:\n        time.sleep(60)\n\nif __name__ == '__main__':\n    run()\n",
           "requirements.txt": "requests>=2.31.0\npython-dotenv>=1.0.1\n",
           ".env": "APP_ENV=production\n"
-        },
-        fileApprovals: {
-          "main.py": true,
-          "requirements.txt": true,
-          ".env": true
         },
         logs: [
           "[SYSTEM] Container ehab_core_01 initialized.",
@@ -1429,7 +1268,7 @@ function createDefaultPlatform() {
       }
     ],
     invoices: [
-      { id: "INV-2026-091", date: "2026-11-01", item: "اشتراك الإدارة الكامل (Admin Pro Tier)", amount: "€0.00", status: "مفعّل" }
+      { id: "INV-2026-091", date: "2026-11-01", item: "خطة مجانية (Free Tier - EU-FRANKFURT-01)", amount: "€0.00", status: "مدفوعة" }
     ],
     tickets: []
   };
@@ -1438,68 +1277,18 @@ function createDefaultPlatform() {
 let platform = createDefaultPlatform();
 try {
   const savedP = JSON.parse(localStorage.getItem(PLATFORM_KEY) || "null");
-  if (savedP && savedP.users && savedP.users[BOT_CONFIG.ADMIN_USERNAME]) {
+  if (savedP && savedP.users && savedP.users.admin) {
     platform = { ...createDefaultPlatform(), ...savedP };
-    if (!platform.users[BOT_CONFIG.ADMIN_USERNAME].passwordHash) {
-      platform.users[BOT_CONFIG.ADMIN_USERNAME].passwordHash = "admin123";
-    }
-    platform.users[BOT_CONFIG.ADMIN_USERNAME].role = "admin";
-    platform.users[BOT_CONFIG.ADMIN_USERNAME].paidActive = true;
+    if (!platform.users.admin.passwordHash) platform.users.admin.passwordHash = "admin123";
   }
 } catch (e) {}
 
-function ensureUserStoragePartition(username) {
-  if (!username) return null;
-  platform.userStoragePartitions = platform.userStoragePartitions || {};
-  const usr = platform.users[username];
-  const defaultQuota = (usr && (usr.role === "admin" || usr.plan === "pro")) ? 1024000 : 256000;
-  if (!platform.userStoragePartitions[username]) {
-    platform.userStoragePartitions[username] = {
-      quotaMB: defaultQuota,
-      usedMB: 0,
-      active: true,
-      files: {}
-    };
-  }
-  const part = platform.userStoragePartitions[username];
-  const userServers = platform.servers.filter(s => s.owner === username && s.storageActive !== false);
-  const rebuiltFiles = {};
-  let totalBytes = 0;
-
-  userServers.forEach(srv => {
-    const fMap = srv.files || {};
-    const appMap = srv.fileApprovals || {};
-    Object.entries(fMap).forEach(([fname, content]) => {
-      const key = `${srv.id}::${fname}`;
-      const sizeBytes = new Blob([String(content || "")]).size;
-      totalBytes += sizeBytes;
-      rebuiltFiles[key] = {
-        key,
-        serverId: srv.id,
-        serverName: srv.name,
-        folder: srv.folder,
-        fileName: fname,
-        owner: username,
-        approved: appMap[fname] !== false,
-        sizeBytes,
-        updatedAt: new Date().toISOString()
-      };
-    });
-  });
-
-  part.files = rebuiltFiles;
-  part.usedMB = Number((totalBytes / (1024 * 1024)).toFixed(3));
-  if (usr) usr.storageUsedMB = part.usedMB;
-  return part;
-}
-
 function savePlatform(silent = false) {
   try {
-    Object.keys(platform.users || {}).forEach(uname => ensureUserStoragePartition(uname));
     const safeCopy = JSON.parse(JSON.stringify(platform));
     localStorage.setItem(PLATFORM_KEY, JSON.stringify(safeCopy));
     if (!silent) {
-      const payload = { type: "db_updated", at: Date.now(), source: "web", bot: BOT_CONFIG.ADMIN_PASSWORD_RAW };
+      const payload = { type: "db_updated", at: Date.now(), source: "web" };
       localStorage.setItem(BOT_BRIDGE_KEY, JSON.stringify(payload));
       if (syncChannel) syncChannel.postMessage(payload);
     }
@@ -1510,16 +1299,9 @@ function getCurrentUserObj() {
   if (!platform.currentUser) return null;
   return platform.users[platform.currentUser] || null;
 }
-function isUserPaidOrAdmin(user) {
-  if (!user) return false;
-  if (user.role === "admin") return true;
-  return !!(user.paidActive || user.plan === "pro");
-}
 function getUserLimit(user) {
-  if (!user) return 1;
-  if (user.role === "admin") return 50;
-  if (!isUserPaidOrAdmin(user)) return 0;
-  const base = user.plan === "pro" ? 16 : 5;
+  if (!user) return 5;
+  const base = user.role === "admin" || user.plan === "pro" ? 16 : 5;
   return base + (user.extraSlots || 0);
 }
 function getUserServers(username) {
@@ -1564,7 +1346,7 @@ function updatePortalHeaderState() {
   const isAdmin = u.role === "admin";
   $("#topAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
   $("#drawerAdminItem").style.display = isAdmin ? "flex" : "none";
-  $("#topBalancePill").textContent = isAdmin ? "👑 ADMIN · ∞" : `💰 €${Number(u.balance || 0).toFixed(2)}`;
+  $("#topBalancePill").textContent = `💰 €${Number(u.balance || 0).toFixed(2)}`;
   $("#drawerUserBadge").textContent = u.username;
   const myCount = isAdmin ? platform.servers.length : getUserServers(u.username).length;
   $("#drawerSrvCount").textContent = String(myCount);
@@ -1581,7 +1363,7 @@ function navigatePortal(section = "home") {
     return;
   }
   if (section === "admin" && u.role !== "admin") {
-    toast("صلاحيات الأدمن مقتصرة على المشرفين فقط", "err");
+    toast("صلاحيات الأدمن مقتصرة على المشرفين", "err");
     section = "home";
   }
   platform.activeSection = section;
@@ -1597,7 +1379,7 @@ function navigatePortal(section = "home") {
   if (mainEl) mainEl.scrollTop = 0;
 }
 
-/* ==================== المصادقة المحمية ضد الاختراق ==================== */
+/* ==================== المصادقة (تسجيل الدخول / إنشاء حساب / خروج) ==================== */
 $("#goRegisterBtn").onclick = () => {
   $("#loginErr").classList.remove("show");
   $("#loginOk").classList.remove("show");
@@ -1616,25 +1398,10 @@ $("#loginForm").onsubmit = async e => {
   errEl.classList.remove("show");
   okEl.classList.remove("show");
 
-  const nowTs = Date.now();
-  platform.loginAttempts = platform.loginAttempts || { count: 0, lockedUntil: 0 };
-  if (platform.loginAttempts.lockedUntil > nowTs) {
-    const secs = Math.ceil((platform.loginAttempts.lockedUntil - nowTs) / 1000);
-    errEl.textContent = `تم تفعيل الحماية مؤقتاً بسبب محاولات متكررة. انتظر ${secs} ثانية.`;
-    errEl.classList.add("show");
-    return;
-  }
-
   const username = ($("#loginUser").value || "").trim();
   const password = $("#loginPass").value || "";
   if (!username || !password) {
     errEl.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور.";
-    errEl.classList.add("show");
-    return;
-  }
-
-  if (/[<>;"'`]/.test(username)) {
-    errEl.textContent = "تم حظر الإدخال بواسطة جدار الحماية (محارف غير مسموحة).";
     errEl.classList.add("show");
     return;
   }
@@ -1648,40 +1415,29 @@ $("#loginForm").onsubmit = async e => {
       const apiRes = await apiRequest("/api/login", "POST", { username, password });
       if (apiRes && apiRes.token) setAuthToken(apiRes.token);
       const canonName = apiRes.username || username;
-      const isAdm = !!apiRes.is_admin || canonName.toLowerCase() === BOT_CONFIG.ADMIN_USERNAME.toLowerCase();
       if (!platform.users[canonName]) {
         platform.users[canonName] = {
           username: canonName,
           email: `${canonName}@ehabvps.io`,
           passwordHash: password,
-          role: isAdm ? "admin" : "user",
-          plan: isAdm ? "pro" : "free",
-          paidActive: isAdm,
+          role: apiRes.is_admin ? "admin" : "user",
+          plan: apiRes.is_admin ? "pro" : "free",
           banned: false,
-          balance: isAdm ? 999.00 : 0.00,
-          storageQuotaMB: isAdm ? 1024000 : 256000,
-          storageUsedMB: 0,
+          balance: apiRes.is_admin ? 25.00 : 2.00,
           extraSlots: 0,
           extraBackups: 1,
           claimsCount: 0,
-          proExpires: isAdm ? "2028-01-01" : null,
+          proExpires: null,
           createdAt: new Date().toISOString(),
           aiProviders: { OpenAI: false, Gemini: true, Claude: false, DeepSeek: false },
           githubConnected: false
         };
-      } else {
-        platform.users[canonName].role = isAdm ? "admin" : "user";
-        if (isAdm) platform.users[canonName].paidActive = true;
+      } else if (typeof apiRes.is_admin === "boolean") {
+        platform.users[canonName].role = apiRes.is_admin ? "admin" : "user";
       }
       matchedUser = platform.users[canonName];
     } catch (apiErr) {
       if (!matchedUser) {
-        platform.loginAttempts.count = (platform.loginAttempts.count || 0) + 1;
-        if (platform.loginAttempts.count >= 5) {
-          platform.loginAttempts.lockedUntil = Date.now() + 60000;
-          platform.loginAttempts.count = 0;
-        }
-        savePlatform(true);
         errEl.textContent = apiErr.message || "اسم المستخدم أو كلمة المرور غير صحيحة.";
         errEl.classList.add("show");
         haptic("error");
@@ -1691,29 +1447,20 @@ $("#loginForm").onsubmit = async e => {
   }
 
   if (!matchedUser) {
-    platform.loginAttempts.count = (platform.loginAttempts.count || 0) + 1;
-    if (platform.loginAttempts.count >= 5) {
-      platform.loginAttempts.lockedUntil = Date.now() + 60000;
-      platform.loginAttempts.count = 0;
-    }
-    savePlatform(true);
     errEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
     errEl.classList.add("show");
     haptic("error");
     return;
   }
   if (matchedUser.banned) {
-    errEl.textContent = "هذا الحساب محظور من الإدارة.";
+    errEl.textContent = "هذا الحساب محظور من الإدارة. تواصل مع الدعم @Y_20_20";
     errEl.classList.add("show");
     haptic("error");
     return;
   }
-
-  platform.loginAttempts = { count: 0, lockedUntil: 0 };
   platform.currentUser = matchedUser.username;
-  ensureUserStoragePartition(matchedUser.username);
   savePlatform();
-  okEl.textContent = `مرحباً ${matchedUser.username}! تم التحقق الأمني وجاري فتح المنصة...`;
+  okEl.textContent = `مرحباً ${matchedUser.username}! جاري فتح لوحة التحكم...`;
   okEl.classList.add("show");
   haptic("success");
   setTimeout(() => navigatePortal(matchedUser.role === "admin" ? "admin" : "home"), 260);
@@ -1773,11 +1520,8 @@ $("#registerForm").onsubmit = async e => {
     passwordHash: pass,
     role: "user",
     plan: "free",
-    paidActive: false,
     banned: false,
-    balance: 0.00,
-    storageQuotaMB: 256000,
-    storageUsedMB: 0,
+    balance: 2.00,
     extraSlots: 0,
     extraBackups: 1,
     claimsCount: 0,
@@ -1786,14 +1530,8 @@ $("#registerForm").onsubmit = async e => {
     aiProviders: { OpenAI: false, Gemini: true, Claude: false, DeepSeek: false },
     githubConnected: false
   };
-  ensureUserStoragePartition(username);
-  await dispatchToBotForApproval({
-    owner: username,
-    type: "new_user_registration",
-    title: `تسجيل حساب جديد: ${username}`
-  });
   savePlatform();
-  okEl.textContent = "تم إنشاء الحساب وإرسال إشعار للبوت ✅ جاري التحويل للدخول...";
+  okEl.textContent = "تم إنشاء الحساب بنجاح ✅ جاري التحويل لصفحة تسجيل الدخول...";
   okEl.classList.add("show");
   haptic("success");
   setTimeout(() => {
@@ -1812,20 +1550,20 @@ async function logoutUser() {
   savePlatform(true);
   closeAllDrawers();
   showScreen("#viewLogin");
-  toast("تم تسجيل الخروج بأمان");
+  toast("تم تسجيل الخروج بنجاح");
 }
 
 /* ==================== جسر المزامنة التلقائي بين البوت والموقع ==================== */
 window.EHAB_BOT_BRIDGE = {
   selectOrCreateServerFromBot: function(payload = {}) {
     const u = getCurrentUserObj();
-    const owner = (payload.owner || (u && u.username) || BOT_CONFIG.ADMIN_USERNAME).trim();
+    const owner = (payload.owner || (u && u.username) || "admin").trim();
     const rawName = (payload.name || payload.server_name || payload.folder || "").trim();
     if (!rawName) return { success: false, message: "اسم السيرفر مطلوب" };
     const kind = (payload.kind || payload.server_type || "python").toLowerCase();
     const isJs = kind.includes("js") || kind.includes("node");
     const runtime = isJs ? "nodejs" : "python";
-    const mainFile = sanitizeSafePath((payload.startup_file || "").trim() || (isJs ? "index.js" : "main.py"));
+    const mainFile = (payload.startup_file || "").trim() || (isJs ? "index.js" : "main.py");
     const folder = (payload.folder || rawName).toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || ("srv_" + Date.now());
 
     let srv = platform.servers.find(s => s.folder === folder || s.name.toLowerCase() === rawName.toLowerCase());
@@ -1836,34 +1574,25 @@ window.EHAB_BOT_BRIDGE = {
         : `print("Bot synced Python server: ${rawName}")\n`);
       srv = {
         id, folder, name: rawName, owner, runtime,
-        desc: "مزامنة تلقائية من بوت الاستضافة",
-        status: payload.auto_start !== false ? "running" : "stopped",
-        approved: true,
-        storageActive: true,
+        desc: "مزامنة تلقائية من بوت الاستضافة", status: payload.auto_start !== false ? "running" : "stopped",
         bootSeconds: 5, mainFile, node: "eu-frankfurt-01.ehabvps.net",
         sshUser: folder, ramUsed: 64, ramLimit: 1024, diskUsed: 80, diskLimit: 1024000,
         cpuUsed: "2.1%", cpuLimit: "35%", netIn: "0.4 MB", netOut: "0.9 MB",
         domain: `${folder}.ehabvps.app`, generatedUrl: buildGeneratedUrl(folder),
         files: { [mainFile]: code },
-        fileApprovals: { [mainFile]: true },
         logs: [`[BOT SYNC] Created & selected "${rawName}" (${buildGeneratedUrl(folder)})`],
         backups: []
       };
       platform.servers.push(srv);
     } else {
       srv.mainFile = mainFile;
-      srv.storageActive = true;
       if (payload.auto_start !== false && srv.status !== "banned") srv.status = "running";
       if (payload.file_name && typeof payload.file_content === "string") {
-        const safeFn = sanitizeSafePath(payload.file_name);
-        srv.files[safeFn] = payload.file_content;
-        srv.fileApprovals = srv.fileApprovals || {};
-        srv.fileApprovals[safeFn] = true;
+        srv.files[payload.file_name] = payload.file_content;
       }
       if (payload.log_line) srv.logs.push(`[BOT] ${payload.log_line}`);
     }
 
-    ensureUserStoragePartition(owner);
     platform.selectedServerId = srv.id;
     platform.lastAutoBuiltServerId = srv.id;
     savePlatform();
@@ -1968,7 +1697,6 @@ function startBotCountdown(srvId, seconds = 5) {
     clearInterval(activeBootCountdowns[srvId]);
   }
   srv.status = "booting";
-  srv.storageActive = true;
   let rem = Math.max(1, Number(seconds) || 5);
   appendLiveLogLine(srvId, `[SYSTEM] Preparing container & booting ${srv.mainFile} (${rem}s)...`);
 
@@ -1981,7 +1709,6 @@ function startBotCountdown(srvId, seconds = 5) {
     if (rem <= 0) {
       clearInterval(activeBootCountdowns[srvId]);
       delete activeBootCountdowns[srvId];
-      if (!platform.servers.some(x => x.id === srvId)) return;
       srv.status = "running";
       srv.ramUsed = Math.max(64, srv.ramUsed || 64);
       appendLiveLogLine(srvId, `[ONLINE] ${srv.name} is now running on ${srv.generatedUrl || buildGeneratedUrl(srv.folder)} ✅`);
@@ -1993,47 +1720,33 @@ function startBotCountdown(srvId, seconds = 5) {
   }, 1000);
 }
 
-/* ==================== إنشاء / إدارة / حذف السيرفرات وإيقاف التخزين ==================== */
-function requirePaidAccessOrNotify() {
-  const u = getCurrentUserObj();
-  if (!u) return false;
-  if (isUserPaidOrAdmin(u)) return true;
-  toast("هذه المنصة مدفوعة 🔒 يرجى تفعيل الاشتراك المدفوع أو انتظار موافقة الأدمن.", "warn");
-  navigatePortal("billing");
-  return false;
-}
-
+/* ==================== إنشاء / إدارة / حذف السيرفرات ==================== */
 function createServerRecord({ name, runtime, desc = "", mainFile = "", starterCode = "", autoStart = true }) {
   const u = getCurrentUserObj();
   if (!u) return null;
-  if (!requirePaidAccessOrNotify()) return null;
-
   const mySrvs = getUserServers(u.username);
   const limit = getUserLimit(u);
   if (u.role !== "admin" && mySrvs.length >= limit) {
-    toast(`وصلت للحد الأقصى (${limit} خوادم).`, "err");
+    toast(`وصلت للحد الأقصى (${limit} خوادم). قم بترقية الخطة أو المطالبة بفتحة إضافية.`, "err");
     return null;
   }
 
   const rtObj = RUNTIMES_CATALOG.find(r => r.id === runtime) || RUNTIMES_CATALOG[0];
   const cleanName = (name || `${rtObj.id}-bot`).trim();
   const folder = cleanName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || ("srv_" + Date.now());
-  const entry = sanitizeSafePath((mainFile || rtObj.main).trim() || rtObj.main);
+  const entry = (mainFile || rtObj.main).trim() || rtObj.main;
   const genUrl = buildGeneratedUrl(folder);
   const code = starterCode || rtObj.starter;
   const id = "srv-" + Date.now() + "-" + Math.floor(Math.random() * 999);
-  const isAdm = u.role === "admin";
 
   const srv = {
     id, folder, name: cleanName, owner: u.username, runtime: rtObj.id,
     desc: desc || `${rtObj.name} · ${rtObj.desc}`,
-    status: (autoStart && isAdm) ? "booting" : "stopped",
-    approved: isAdm,
-    storageActive: true,
+    status: autoStart ? "booting" : "stopped",
     bootSeconds: 5, mainFile: entry,
     node: "eu-frankfurt-01.ehabvps.net",
     sshUser: folder,
-    ramUsed: (autoStart && isAdm) ? 64 : 0,
+    ramUsed: autoStart ? 64 : 0,
     ramLimit: u.plan === "pro" ? 2048 : 1024,
     diskUsed: 120,
     diskLimit: 1024000,
@@ -2044,11 +1757,9 @@ function createServerRecord({ name, runtime, desc = "", mainFile = "", starterCo
     domain: `${folder}.ehabvps.app`,
     generatedUrl: genUrl,
     files: { [entry]: code },
-    fileApprovals: { [entry]: isAdm },
     logs: [
       `[SYSTEM] Created server "${cleanName}" (${rtObj.name})`,
-      `[HOST] Endpoint URL: ${genUrl}`,
-      isAdm ? "[ADMIN] Approved & active ✅" : "[BOT] Sent to official admin for approval ⏳"
+      `[HOST] Endpoint URL: ${genUrl}`
     ],
     backups: []
   };
@@ -2056,25 +1767,12 @@ function createServerRecord({ name, runtime, desc = "", mainFile = "", starterCo
   platform.servers.push(srv);
   platform.selectedServerId = id;
   platform.lastAutoBuiltServerId = id;
-  ensureUserStoragePartition(u.username);
   savePlatform();
   updatePortalHeaderState();
 
-  dispatchToBotForApproval({
-    owner: u.username,
-    type: "server_creation",
-    title: `إنشاء خادم جديد: ${cleanName}`,
-    serverId: id,
-    serverName: cleanName,
-    fileName: entry,
-    fileContent: code,
-    runtime: rtObj.id,
-    url: genUrl
-  });
-
   if (location.protocol.startsWith("http")) {
     apiRequest("/api/servers", "POST", {
-      name: cleanName, runtime: rtObj.id, mainFile: entry, code, desc: srv.desc, autoStart: !!(autoStart && isAdm)
+      name: cleanName, runtime: rtObj.id, mainFile: entry, code, desc: srv.desc, autoStart: !!autoStart
     }).then(res => {
       if (res && res.server && res.server.id) {
         const oldId = srv.id;
@@ -2083,35 +1781,25 @@ function createServerRecord({ name, runtime, desc = "", mainFile = "", starterCo
         srv.generatedUrl = buildGeneratedUrl(srv.folder);
         if (platform.selectedServerId === oldId) platform.selectedServerId = srv.id;
         savePlatform(true);
-        if (autoStart && isAdm) attachRealLogStream(srv.id);
+        if (autoStart) attachRealLogStream(srv.id);
       }
     }).catch(() => {});
   }
 
-  if (autoStart && isAdm) {
+  if (autoStart) {
     startBotCountdown(id, 5);
-  } else if (!isAdm) {
-    toast("تم إرسال السيرفر والملفات إلى البوت بانتظار موافقة الأدمن الرسمي ⏳", "warn");
   }
   return srv;
 }
 
 async function serverControl(srvId, action, extraPayload = {}) {
   const srv = platform.servers.find(s => s.id === srvId);
-  const u = getCurrentUserObj();
-  if (!srv || !u) return;
-
+  if (!srv) return;
   if (srv.status === "banned" && action !== "unban") {
     toast("هذا الخادم محظور من الإدارة ❌", "err");
     return;
   }
-  if (!srv.approved && u.role !== "admin" && (action === "start" || action === "restart")) {
-    toast("لا يمكن تشغيل السيرفر قبل موافقة الأدمن الرسمي في البوت ⏳", "warn");
-    return;
-  }
-
   if (action === "start") {
-    srv.storageActive = true;
     if (location.protocol.startsWith("http")) {
       try {
         await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/control`, "POST", { action: "start", ...extraPayload });
@@ -2121,7 +1809,6 @@ async function serverControl(srvId, action, extraPayload = {}) {
     if (location.protocol.startsWith("http")) attachRealLogStream(srvId);
     toast(`جاري تشغيل ${srv.name}...`, "ok");
   } else if (action === "restart") {
-    srv.storageActive = true;
     if (location.protocol.startsWith("http")) {
       try {
         await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/control`, "POST", { action: "restart", ...extraPayload });
@@ -2151,22 +1838,21 @@ async function serverControl(srvId, action, extraPayload = {}) {
       delete activeBootCountdowns[srvId];
     }
     srv.status = "banned";
-    srv.storageActive = false;
     srv.ramUsed = 0;
-    appendLiveLogLine(srvId, `[ADMIN] Server banned & storage halted by administrator.`);
+    appendLiveLogLine(srvId, `[ADMIN] Server banned by administrator.`);
     savePlatform();
-    toast(`تم حظر الخادم وإيقاف تخزينه ${srv.name}`, "err");
+    toast(`تم حظر الخادم ${srv.name}`, "err");
   } else if (action === "unban") {
     srv.status = "stopped";
-    srv.storageActive = true;
     appendLiveLogLine(srvId, `[ADMIN] Server unbanned.`);
     savePlatform();
     toast(`تم فك الحظر عن ${srv.name}`, "ok");
   }
 
-  if (["console", "servers", "admin", "dashboard", "websites"].includes(platform.activeSection)) {
-    renderPortalSection(platform.activeSection);
-  }
+  if (platform.activeSection === "console") renderPortalSection("console");
+  else if (platform.activeSection === "servers") renderPortalSection("servers");
+  else if (platform.activeSection === "admin") renderPortalSection("admin");
+  else if (platform.activeSection === "dashboard") renderPortalSection("dashboard");
 }
 
 async function deleteServerById(srvId, skipConfirm = false) {
@@ -2174,15 +1860,14 @@ async function deleteServerById(srvId, skipConfirm = false) {
   if (!srv) return;
   if (!skipConfirm) {
     const ok = await askConfirm({
-      title: "🗑️ حذف السيرفر وإيقاف التخزين نهائياً",
-      message: `هل أنت متأكد من حذف السيرفر <b>${escapeHtml(srv.name)}</b>؟<br>سيتم <b>إيقاف البوت والتخزين تلقائياً وبشكل فوري</b> ولن يبقى السيرفر يعمل.`,
-      okText: "حذف وإيقاف التخزين",
+      title: "🗑️ حذف السيرفر نهائياً",
+      message: `هل أنت متأكد من حذف السيرفر <b>${escapeHtml(srv.name)}</b>؟ لا يمكن التراجع عن هذا الإجراء.`,
+      okText: "حذف نهائي",
       danger: true
     });
     if (!ok) return;
   }
 
-  // 1. إيقاف المؤقتات والبث الحي فوراً
   if (activeBootCountdowns[srvId]) {
     clearInterval(activeBootCountdowns[srvId]);
     delete activeBootCountdowns[srvId];
@@ -2191,37 +1876,19 @@ async function deleteServerById(srvId, skipConfirm = false) {
     try { activeLogStreams[srvId].close(); } catch (_) {}
     delete activeLogStreams[srvId];
   }
-
-  // 2. إيقاف العملية والتخزين في الخادم والبايثون فوراً قبل الحذف
-  srv.status = "stopped";
-  srv.storageActive = false;
-  srv.ramUsed = 0;
-  srv.files = {};
-  srv.logs = [];
-
   if (location.protocol.startsWith("http")) {
-    try {
-      await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/control`, "POST", { action: "stop", forceKill: true, stopStorage: true });
-    } catch (_) {}
-    try {
-      await apiRequest(`/api/servers/${encodeURIComponent(srvId)}`, "DELETE");
-    } catch (_) {}
+    try { await apiRequest(`/api/servers/${encodeURIComponent(srvId)}`, "DELETE"); } catch (_) {}
   }
 
-  // 3. إزالة السيرفر وتنظيف قسم تخزين المستخدم تلقائياً
-  const ownerName = srv.owner;
   platform.servers = platform.servers.filter(s => s.id !== srvId);
-  platform.botQueue = (platform.botQueue || []).filter(r => r.serverId !== srvId);
-  ensureUserStoragePartition(ownerName);
-
   if (platform.selectedServerId === srvId) {
     platform.selectedServerId = platform.servers[0] ? platform.servers[0].id : null;
   }
   savePlatform();
   updatePortalHeaderState();
-  toast(`تم حذف السيرفر ${srv.name} وإيقاف البوت والتخزين تلقائياً ✅`, "ok");
+  toast(`تم حذف السيرفر ${srv.name} ✅`, "ok");
 
-  if (["servers", "console", "dashboard", "admin", "websites"].includes(platform.activeSection)) {
+  if (["servers", "console", "dashboard", "admin"].includes(platform.activeSection)) {
     renderPortalSection(platform.activeSection);
   }
 }
@@ -2236,7 +1903,7 @@ async function openDeleteServerByNameModal() {
   }
   const optionsHtml = list.map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.runtime)})</option>`).join("");
   openModal({
-    title: "🗑️ حذف سيرفر بالاسم وإيقاف تخزينه",
+    title: "🗑️ حذف سيرفر بالاسم",
     html: `
       <div class="row" style="display:block">
         <label class="label">اختر السيرفر المراد حذفه</label>
@@ -2250,7 +1917,7 @@ async function openDeleteServerByNameModal() {
     actions: [
       { text: "إلغاء" },
       {
-        text: "حذف وإيقاف فوري",
+        text: "حذف الآن",
         cls: "danger",
         onClick: async close => {
           const selId = $("#delSrvSelect").value;
@@ -2272,14 +1939,12 @@ async function openDeleteServerByNameModal() {
 function openQuickNewServerModal(defaultRuntime = "python") {
   const u = getCurrentUserObj();
   if (!u) return;
-  if (!requirePaidAccessOrNotify()) return;
-
   const rtOptions = RUNTIMES_CATALOG.map(r =>
     `<option value="${r.id}" ${r.id === defaultRuntime ? "selected" : ""}>${r.icon} ${r.name} (${r.desc})</option>`
   ).join("");
 
   openModal({
-    title: "➕ إنشاء سيرفر جديد وإرساله للبوت",
+    title: "➕ إنشاء سيرفر جديد وتشغيله",
     html: `
       <div class="row" style="display:block">
         <label class="label">اسم السيرفر / البوت</label>
@@ -2301,7 +1966,7 @@ function openQuickNewServerModal(defaultRuntime = "python") {
     actions: [
       { text: "إلغاء" },
       {
-        text: "إنشاء وإرسال للبوت",
+        text: "إنشاء وتشغيل فوراً",
         cls: "ok",
         onClick: close => {
           const nm = ($("#qSrvName").value || "").trim();
@@ -2315,6 +1980,7 @@ function openQuickNewServerModal(defaultRuntime = "python") {
           close();
           const srv = createServerRecord({ name: nm, runtime: rt, mainFile: mf, starterCode: cd, autoStart: true });
           if (srv) {
+            toast(`تم إنشاء وتشغيل السيرفر ${srv.name} ✅`, "ok");
             navigatePortal("console");
           }
         }
@@ -2349,11 +2015,11 @@ function voteCommunityPoll(choice) {
   if (!u) return;
   if (!platform.poll) {
     platform.poll = {
-      question: "ما رأيك في أداء سرعة تشغيل البوتات والتخزين الفوري؟",
-      endsAt: "مستمر طوال الموسم",
+      question: "Do you guys think Santa Claus is real? (serious question)",
+      endsAt: "ينتهي في الأحد، 27 ديسمبر",
       selectedOption: null,
       hasVoted: false,
-      votes: { Yes: 540, No: 18 }
+      votes: { Yes: 412, No: 689 }
     };
   }
   if (!platform.poll.hasVoted) {
@@ -2371,21 +2037,42 @@ function voteCommunityPoll(choice) {
 
 function handleFeatureAction(actionKey) {
   switch (actionKey) {
-    case "open-console": navigatePortal("console"); break;
-    case "open-editor": openCodeEditorScreen(); break;
-    case "open-create": navigatePortal("create-server"); break;
-    case "open-servers": navigatePortal("servers"); break;
-    case "open-services": navigatePortal("services"); break;
-    case "open-support": navigatePortal("support"); break;
-    case "open-websites": navigatePortal("websites"); break;
-    case "open-github": navigatePortal("github"); break;
-    case "open-ai": navigatePortal("ai"); break;
-    case "open-settings": navigatePortal("settings"); break;
-    default: navigatePortal("dashboard");
+    case "open-console":
+      navigatePortal("console");
+      break;
+    case "open-editor":
+      openCodeEditorScreen();
+      break;
+    case "open-create":
+      navigatePortal("create-server");
+      break;
+    case "open-servers":
+      navigatePortal("servers");
+      break;
+    case "open-services":
+      navigatePortal("services");
+      break;
+    case "open-support":
+      navigatePortal("support");
+      break;
+    case "open-websites":
+      navigatePortal("websites");
+      break;
+    case "open-github":
+      navigatePortal("github");
+      break;
+    case "open-ai":
+      navigatePortal("ai");
+      break;
+    case "open-settings":
+      navigatePortal("settings");
+      break;
+    default:
+      navigatePortal("dashboard");
   }
 }
 
-/* ==================== تفعيل الخدمات المدفوعة وإرسالها للبوت للموافقة ==================== */
+/* ==================== تفعيل الخدمات والرصيد والعد التنازلي ==================== */
 async function handleServiceActivation(svcId) {
   const u = getCurrentUserObj();
   if (!u) return;
@@ -2404,20 +2091,16 @@ async function handleServiceActivation(svcId) {
     customRoute = inp.trim().replace(/^\/+|\/+$/g, "") || "custom-site";
   }
 
-  const isAdm = u.role === "admin";
-  const effectivePrice = isAdm ? 0 : Number(svc.price || 0);
-
-  if (!isAdm && effectivePrice > 0) {
+  if (!svc.free && svc.price > 0) {
     const ok = await askConfirm({
-      title: "💳 تأكيد طلب الخدمة وإرسالها للبوت",
-      message: `الخدمة: <b>${escapeHtml(svc.title)}</b><br>الرسوم: <b>€${effectivePrice.toFixed(2)}</b><br>رصيدك الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b><br><span style="color:var(--muted)">سيصل الطلب إلى البوت ولن يُفعّل نهائياً إلا بعد موافقة الأدمن الرسمي.</span>`,
-      okText: `إرسال الطلب (€${effectivePrice.toFixed(2)})`
+      title: "💳 تأكيد طلب الخدمة المدفوعة",
+      message: `الخدمة: <b>${escapeHtml(svc.title)}</b><br>الرسوم: <b>€${svc.price.toFixed(2)}</b><br>رصيدك الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b><br><span style="color:var(--muted)">ملاحظة: لا يتم خصم الرصيد إلا بعد إتمام التسليم والتأكيد.</span>`,
+      okText: `تأكيد ودفع €${svc.price.toFixed(2)}`
     });
     if (!ok) return;
 
-    if ((u.balance || 0) < effectivePrice) {
-      toast("رصيدك غير كافٍ. اطلب شحن الرصيد من قسم الاشتراك أو تواصل مع الإدارة.", "err");
-      navigatePortal("billing");
+    if ((u.balance || 0) < svc.price) {
+      toast("رصيدك غير كافٍ لإتمام هذه الخدمة. يمكنك شحن الرصيد من قسم الفوترة أو التواصل مع @Y_20_20.", "err");
       return;
     }
   }
@@ -2427,255 +2110,130 @@ async function handleServiceActivation(svcId) {
       const apiRes = await apiRequest("/api/services/activate", "POST", {
         serviceId: svc.id,
         title: svc.title,
-        free: isAdm,
-        price: effectivePrice,
+        free: !!svc.free,
+        price: Number(svc.price || 0),
         runtime: svc.runtime || "python",
         mainFile: svc.mainFile || "main.py",
         code: svc.code || "",
         customPath: customRoute
       });
       if (typeof apiRes.balance === "number") u.balance = apiRes.balance;
-    } catch (_) {}
+    } catch (e) {
+      if (!svc.free) {
+        toast(e.message || "تعذر إتمام الدفع على الخادم", "err");
+        return;
+      }
+    }
   }
 
-  if (!isAdm && effectivePrice > 0) {
-    u.balance = Number(((u.balance || 0) - effectivePrice).toFixed(2));
-    u.paidActive = true;
+  if (!svc.free && svc.price > 0) {
+    u.balance = Number(((u.balance || 0) - svc.price).toFixed(2));
     platform.invoices.unshift({
       id: "INV-" + Math.floor(100000 + Math.random() * 900000),
       date: new Date().toISOString().slice(0, 10),
       item: svc.title + (customRoute ? ` (/web/${customRoute})` : ""),
-      amount: `€${effectivePrice.toFixed(2)}`,
-      status: "بانتظار موافقة الأدمن"
+      amount: `€${svc.price.toFixed(2)}`,
+      status: "مدفوعة"
     });
   }
 
-  const srvName = `${svc.id}-${Math.floor(100 + Math.random() * 899)}`;
-  const folder = srvName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_");
-  const id = "srv-" + Date.now();
-  const genUrl = buildGeneratedUrl(folder);
-
-  const srv = {
-    id, folder, name: srvName, owner: u.username, runtime: svc.runtime || "python",
-    desc: svc.title + (customRoute ? ` · /web/${customRoute}` : ""),
-    status: isAdm ? "booting" : "stopped",
-    approved: isAdm,
-    storageActive: true,
-    bootSeconds: 5,
-    mainFile: svc.mainFile || "main.py",
-    node: "eu-frankfurt-01.ehabvps.net",
-    sshUser: folder,
-    ramUsed: isAdm ? 64 : 0,
-    ramLimit: 2048,
-    diskUsed: 120,
-    diskLimit: 1024000,
-    cpuUsed: "3.0%",
-    cpuLimit: "60%",
-    netIn: "0.5 MB",
-    netOut: "1.0 MB",
-    domain: `${folder}.ehabvps.app`,
-    generatedUrl: genUrl,
-    files: { [svc.mainFile || "main.py"]: svc.code || "" },
-    fileApprovals: { [svc.mainFile || "main.py"]: isAdm },
-    logs: [
-      `[SERVICE] Requested: ${svc.title}`,
-      isAdm ? "[ADMIN] Auto-approved for Admin ✅" : "[BOT] Sent to official admin in bot for approval ⏳"
-    ],
-    backups: []
-  };
-
-  platform.servers.push(srv);
-  platform.selectedServerId = id;
-  ensureUserStoragePartition(u.username);
-  savePlatform();
-  updatePortalHeaderState();
-
-  await dispatchToBotForApproval({
-    owner: u.username,
-    type: "service_order",
-    title: `طلب خدمة: ${svc.title}`,
-    serverId: id,
-    serverName: srvName,
-    fileName: svc.mainFile || "main.py",
-    fileContent: svc.code || "",
+  const created = createServerRecord({
+    name: `${svc.id}-${Math.floor(100 + Math.random() * 899)}`,
     runtime: svc.runtime || "python",
-    price: effectivePrice,
-    url: genUrl
+    desc: svc.title + (customRoute ? ` · /web/${customRoute}` : ""),
+    mainFile: svc.mainFile || "main.py",
+    starterCode: svc.code || "",
+    autoStart: true
   });
 
-  if (isAdm) {
-    startBotCountdown(id, 5);
-    toast(`تم تفعيل "${svc.title}" مباشرة للأدمن ✅`, "ok");
-  } else {
-    toast(`تم إرسال طلب "${svc.title}" إلى البوت بانتظار موافقة الأدمن الرسمي ⏳`, "warn");
+  if (created) {
+    savePlatform();
+    updatePortalHeaderState();
+    toast(`تم تفعيل "${svc.title}" وتشغيل السيرفر ✅`, "ok");
+    navigatePortal("console");
   }
-  navigatePortal("console");
 }
 
 async function upgradeToProPlan() {
   const u = getCurrentUserObj();
   if (!u) return;
-  if (u.role === "admin" || u.plan === "pro") {
-    toast("حسابك مفعل على خطة PRO الكاملة بالفعل 👑", "ok");
+  const cost = 2.99;
+  if (u.plan === "pro") {
+    toast("حسابك مفعل على خطة PRO بالفعل 👑", "ok");
     return;
   }
-  const cost = 4.99;
   const ok = await askConfirm({
-    title: "👑 طلب تفعيل الاشتراك المدفوع PRO",
-    message: `تكلفة الاشتراك الشهري: <b>€${cost.toFixed(2)}</b><br>سيتم إرسال طلب الترقية إلى البوت لاعتماده من الأدمن الرسمي.`,
-    okText: "إرسال طلب الترقية"
+    title: "👑 ترقية الحساب إلى PRO",
+    message: `تكلفة الترقية الشهرية: <b>€${cost.toFixed(2)}</b><br>تحصل على موارد مضاعفة، تشغيل مستمر 24/7، ونسخ احتياطية إضافية.`,
+    okText: "ترقية الآن"
   });
   if (!ok) return;
 
   if ((u.balance || 0) < cost) {
-    await dispatchToBotForApproval({
-      owner: u.username,
-      type: "subscription_request",
-      title: `طلب تفعيل اشتراك مدفوع PRO (€${cost})`,
-      price: cost
-    });
-    toast("تم إرسال طلب تفعيل الاشتراك المدفوع إلى البوت للأدمن الرسمي ⏳", "warn");
+    toast("الرصيد غير كافٍ (€2.99 مطلوبة). أضف رصيداً من قسم الفوترة أولاً.", "err");
     return;
   }
 
-  u.balance = Number(((u.balance || 0) - cost).toFixed(2));
+  if (location.protocol.startsWith("http")) {
+    try {
+      const apiRes = await apiRequest("/api/billing/upgrade", "POST", {});
+      if (typeof apiRes.balance === "number") u.balance = apiRes.balance;
+    } catch (_) {}
+  } else {
+    u.balance = Number(((u.balance || 0) - cost).toFixed(2));
+  }
+
   u.plan = "pro";
-  u.paidActive = true;
   u.proExpires = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   u.extraBackups = (u.extraBackups || 0) + 5;
   platform.invoices.unshift({
     id: "INV-PRO-" + Math.floor(100000 + Math.random() * 900000),
     date: new Date().toISOString().slice(0, 10),
-    item: "اشتراك خطة PRO المدفوعة",
+    item: "اشتراك خطة PRO الشهرية",
     amount: `€${cost.toFixed(2)}`,
     status: "مدفوعة"
   });
   savePlatform();
   updatePortalHeaderState();
-  toast("تم تفعيل خطة PRO المدفوعة بنجاح 👑", "ok");
+  toast("مبروك! تم تفعيل خطة PRO بنجاح 👑", "ok");
   renderPortalSection("billing");
 }
 
-function requestPaidBalanceTopup(amountEur) {
+function addTopupBalance(amountEur) {
   const u = getCurrentUserObj();
   if (!u) return;
   const amt = Number(amountEur || 0);
   if (amt <= 0) return;
-
-  if (u.role === "admin") {
-    u.balance = Number(((u.balance || 0) + amt).toFixed(2));
-    savePlatform();
-    updatePortalHeaderState();
-    toast(`تمت إضافة €${amt.toFixed(2)} لرصيد الأدمن ✅`, "ok");
-    renderPortalSection("billing");
-    return;
-  }
-
-  dispatchToBotForApproval({
-    owner: u.username,
-    type: "topup_request",
-    title: `طلب شحن رصيد بقيمة €${amt.toFixed(2)}`,
-    price: amt
+  u.balance = Number(((u.balance || 0) + amt).toFixed(2));
+  platform.invoices.unshift({
+    id: "INV-TOP-" + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toISOString().slice(0, 10),
+    item: `إضافة رصيد للمحفظة (+€${amt.toFixed(2)})`,
+    amount: `€${amt.toFixed(2)}`,
+    status: "مدفوعة"
   });
-  toast(`تم إرسال طلب شحن €${amt.toFixed(2)} إلى البوت بانتظار موافقة الأدمن ⏳`, "warn");
+  savePlatform();
+  updatePortalHeaderState();
+  toast(`تمت إضافة €${amt.toFixed(2)} إلى رصيدك ✅`, "ok");
+  renderPortalSection("billing");
 }
 
 async function claimFreeSlot() {
   const u = getCurrentUserObj();
   if (!u) return;
-  if (!requirePaidAccessOrNotify()) return;
   if ((u.claimsCount || 0) >= 2) {
-    toast("لقد استنفدت الحد الأقصى للمطالبات (2/2).", "warn");
+    toast("لقد استنفدت الحد الأقصى للمطالبات المجانية (2/2).", "warn");
     return;
+  }
+  if (location.protocol.startsWith("http")) {
+    try { await apiRequest("/api/claims/slot", "POST", {}); } catch (_) {}
   }
   u.claimsCount = (u.claimsCount || 0) + 1;
   u.extraSlots = (u.extraSlots || 0) + 1;
   savePlatform();
   updatePortalHeaderState();
-  toast("تمت إضافة فتحة خادم إضافية إلى حسابك 🎁", "ok");
+  toast("تمت إضافة فتحة خادم مجانية إضافية إلى حسابك 🎁", "ok");
   renderPortalSection("free-claims");
-}
-
-/* ==================== إجراءات الأدمن للموافقة والتحكم بالتخزين ==================== */
-async function adminApproveQueueRequest(reqId) {
-  const req = (platform.botQueue || []).find(r => r.id === reqId);
-  if (!req) return;
-  req.status = "approved";
-
-  const usr = platform.users[req.owner];
-  if (usr) {
-    if (req.type === "subscription_request" || req.type === "new_user_registration") {
-      usr.paidActive = true;
-      if (req.type === "subscription_request") usr.plan = "pro";
-    }
-    if (req.type === "topup_request" && req.price > 0) {
-      usr.balance = Number(((usr.balance || 0) + Number(req.price)).toFixed(2));
-      usr.paidActive = true;
-    }
-  }
-
-  if (req.serverId) {
-    const srv = platform.servers.find(s => s.id === req.serverId);
-    if (srv) {
-      srv.approved = true;
-      srv.storageActive = true;
-      if (req.fileName) {
-        srv.fileApprovals = srv.fileApprovals || {};
-        srv.fileApprovals[req.fileName] = true;
-      }
-      startBotCountdown(srv.id, 4);
-    }
-  }
-
-  ensureUserStoragePartition(req.owner);
-  savePlatform();
-  updatePortalHeaderState();
-
-  if (location.protocol.startsWith("http")) {
-    try {
-      await apiRequest("/api/admin/approve", "POST", { requestId: reqId, serverId: req.serverId, owner: req.owner });
-    } catch (_) {}
-  }
-  toast("تمت الموافقة وتفعيل الطلب وتشغيل التخزين/السيرفر ✅", "ok");
-  renderPortalSection("admin");
-}
-
-function adminRejectQueueRequest(reqId) {
-  const req = (platform.botQueue || []).find(r => r.id === reqId);
-  if (!req) return;
-  req.status = "rejected";
-  if (req.serverId && req.fileName) {
-    const srv = platform.servers.find(s => s.id === req.serverId);
-    if (srv && srv.files && req.type === "file_upload") {
-      delete srv.files[req.fileName];
-    }
-  }
-  ensureUserStoragePartition(req.owner);
-  savePlatform();
-  toast("تم رفض الطلب وإيقاف الملف ❌", "warn");
-  renderPortalSection("admin");
-}
-
-function toggleAdminStorageViewer() {
-  platform.adminShowStorage = !platform.adminShowStorage;
-  if (!platform.adminShowStorage) platform.adminSelectedStorageKey = null;
-  savePlatform(true);
-  renderPortalSection("admin");
-}
-
-function selectAdminStorageFile(fileKey) {
-  platform.adminSelectedStorageKey = fileKey;
-  savePlatform(true);
-  renderPortalSection("admin");
-}
-
-function downloadSingleFileByName(fileName, content) {
-  const blob = new Blob([String(content || "")], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = fileName || "file.txt";
-  a.click();
-  toast(`تم تحميل الملف ${fileName} ✅`, "ok");
 }
 
 /* ==================== عارض أقسام المنصة ==================== */
@@ -2685,36 +2243,16 @@ function renderPortalSection(sec) {
   if (!container || !u) return;
 
   const isAdmin = u.role === "admin";
-  const hasPaidAccess = isUserPaidOrAdmin(u);
   const visibleServers = isAdmin ? platform.servers : getUserServers(u.username);
   const runningCount = visibleServers.filter(s => s.status === "running").length;
   const activeSrv = getActiveServer();
   const limit = getUserLimit(u);
-  const userPart = ensureUserStoragePartition(u.username);
-
-  const paidBannerHtml = !hasPaidAccess ? `
-    <div class="paid-gate-box">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
-        <span class="tag-pill tag-ban">🔒 منصة استضافة مدفوعة</span>
-        <span class="tag-pill tag-paid">التخزين والطلبات عبر البوت بموافقة الأدمن</span>
-      </div>
-      <h3 style="margin:0 0 6px;font-size:17px;color:var(--text)">حسابك حالياً غير مفعل للاشتراك المدفوع</h3>
-      <p style="margin:0 0 12px;color:var(--muted);line-height:1.7">
-        جميع خدمات الاستضافة وتشغيل البوتات مدفوعة ومحمية (الأدمن الرسمي فقط يمتلك صلاحية كاملة ومجانية).
-        يمكنك طلب تفعيل اشتراكك أو إرسال طلب خدمة ليتم اعتماده من الأدمن في البوت.
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn-sm acc" onclick="navigatePortal('billing')">👑 تفعيل الاشتراك المدفوع</button>
-        <button class="btn-sm info" onclick="navigatePortal('services')">🛒 استعراض الخدمات</button>
-      </div>
-    </div>
-  ` : "";
 
   if (sec === "home") {
     const poll = platform.poll || {
-      question: "ما رأيك في أداء سرعة تشغيل البوتات والتخزين الفوري؟",
-      endsAt: "مستمر طوال الموسم",
-      selectedOption: null, hasVoted: false, votes: { Yes: 540, No: 18 }
+      question: "Do you guys think Santa Claus is real? (serious question)",
+      endsAt: "ينتهي في الأحد، 27 ديسمبر",
+      selectedOption: null, hasVoted: false, votes: { Yes: 412, No: 689 }
     };
     const yesVotes = poll.votes.Yes || 0;
     const noVotes = poll.votes.No || 0;
@@ -2726,37 +2264,35 @@ function renderPortalSection(sec) {
       <div class="svc-card">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-            <span class="svc-badge paid">${isAdmin ? "مجاني للأدمن 👑" : escapeHtml(svc.badge)}</span>
-            <span class="svc-price">${isAdmin ? "€0.00" : "€" + Number(svc.price).toFixed(2)}</span>
+            <span class="svc-badge ${svc.free ? "free" : "paid"}">${escapeHtml(svc.badge)}</span>
+            <span class="svc-price">${svc.free ? "مجاني" : "€" + Number(svc.price).toFixed(2)}</span>
           </div>
           <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;color:var(--royal-blue)">${escapeHtml(svc.title)}</h3>
           <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.6">${escapeHtml(svc.desc)}</p>
         </div>
-        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="handleServiceActivation('${escapeAttr(svc.id)}')">
+        <button class="btn ${svc.free ? "btn-primary" : ""}" style="width:100%;justify-content:center" onclick="handleServiceActivation('${escapeAttr(svc.id)}')">
           ${escapeHtml(svc.btn)}
         </button>
       </div>
     `).join("");
 
     container.innerHTML = `
-      ${paidBannerHtml}
       <div class="sec-banner">
         <div>
           <h2>🌐 منصة EHAB VPS المتكاملة لاستضافة الخوادم والخدمات</h2>
-          <p>تخزين مقسّم ومعزول لكل مستخدم · إدارة وموافقة عبر البوت · المساحة المخصصة: <b>${isAdmin ? "1000 GB" : "250 GB"}</b>.</p>
+          <p>إدارة الخوادم، البوتات، المحرر، القواعد، والخدمات السحابية في مكان واحد · المساحة المخصصة: <b>1000 GB</b>.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-sm acc" onclick="openQuickNewServerModal()">➕ إنشاء سيرفر سريع</button>
           <button class="btn-sm" onclick="openCodeEditorScreen()">✏️ فتح محرر الأكواد</button>
-          ${isAdmin ? `<button class="btn-sm purple" onclick="navigatePortal('admin')">🛡️ لوحة الأدمن والتخزين</button>` : ""}
         </div>
       </div>
 
       <div class="grid-4">
         <div class="stat-card"><div><div class="sc-lbl">الخوادم النشطة</div><div class="sc-val">${runningCount} / ${visibleServers.length}</div></div><div class="sc-ico">🚀</div></div>
-        <div class="stat-card"><div><div class="sc-lbl">رصيد المحفظة</div><div class="sc-val">${isAdmin ? "∞" : "€" + Number(u.balance || 0).toFixed(2)}</div></div><div class="sc-ico">💰</div></div>
-        <div class="stat-card"><div><div class="sc-lbl">تخزينك المستخدم</div><div class="sc-val">${userPart ? userPart.usedMB : 0} MB</div></div><div class="sc-ico">💾</div></div>
-        <div class="stat-card"><div><div class="sc-lbl">نوع الخطة</div><div class="sc-val">${isAdmin ? "ADMIN 👑" : (hasPaidAccess ? "PRO 👑" : "LOCKED 🔒")}</div></div><div class="sc-ico">⚡</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">رصيد المحفظة</div><div class="sc-val">€${Number(u.balance || 0).toFixed(2)}</div></div><div class="sc-ico">💰</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الحد المسموح</div><div class="sc-val">${visibleServers.length} / ${limit}</div></div><div class="sc-ico">🖥️</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">نوع الخطة</div><div class="sc-val">${u.plan === "pro" ? "PRO 👑" : "FREE"}</div></div><div class="sc-ico">⚡</div></div>
       </div>
 
       <div class="wb-card">
@@ -2766,15 +2302,15 @@ function renderPortalSection(sec) {
         </div>
         <div style="font-size:15px;font-weight:800;margin-bottom:12px">${escapeHtml(poll.question)}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-          <button class="btn-sm ${poll.selectedOption === "Yes" ? "ok" : "acc"}" onclick="voteCommunityPoll('Yes')">👍 ممتاز (${yesPct}%)</button>
-          <button class="btn-sm ${poll.selectedOption === "No" ? "ok" : ""}" onclick="voteCommunityPoll('No')">👎 يحتاج تحسين (${noPct}%)</button>
+          <button class="btn-sm ${poll.selectedOption === "Yes" ? "ok" : "acc"}" onclick="voteCommunityPoll('Yes')">👍 Yes (${yesPct}%)</button>
+          <button class="btn-sm ${poll.selectedOption === "No" ? "ok" : ""}" onclick="voteCommunityPoll('No')">👎 No (${noPct}%)</button>
         </div>
         <div style="font-size:12px;color:var(--muted)">إجمالي الأصوات: <b>${yesVotes + noVotes}</b> · اختيارك الحالي: <b>${poll.selectedOption ? escapeHtml(poll.selectedOption) : "لم تصوت بعد"}</b></div>
       </div>
 
       <section class="services-section">
-        <h2>🛒 الخدمات المتاحة (مرتبطة بالبوت وموافقة الأدمن)</h2>
-        <p class="sub">جميع الطلبات والملفات تصل إلى البوت ولا يتم اعتمادها إلا بعد موافقة الأدمن الرسمي.</p>
+        <h2>🛒 الخدمات المتاحة (المجانية والمدفوعة)</h2>
+        <p class="sub">فعّل القوالب المجانية فوراً أو اطلب الخدمات المدفوعة مع ضمان عدم خصم الرصيد إلا عند التأكيد.</p>
         <div class="services-grid">${servicesCardsHtml}</div>
       </section>
 
@@ -2789,7 +2325,7 @@ function renderPortalSection(sec) {
           </div>
           <div class="guide-box">
             <h3>2. إنشاء الخوادم والقواعد</h3>
-            <p class="sub">أنشئ خوادم Python و Node.js و PHP وقواعد البيانات مع تحديد ملف التشغيل الرئيسي.</p>
+            <p class="sub">أنشئ خوادم Python و Node.js و PHP وغيرها مع تحديد ملف التشغيل الرئيسي.</p>
             <button class="feature-btn" onclick="handleFeatureAction('open-create')">➕ إنشاء خادم</button>
             <button class="feature-btn" onclick="handleFeatureAction('open-servers')">🖥️ قائمة خوادمك</button>
           </div>
@@ -2802,7 +2338,7 @@ function renderPortalSection(sec) {
           </div>
           <div class="guide-box">
             <h3>4. الدعم الفني والإعدادات</h3>
-            <p class="sub">أرسل رسالة دعم فني مباشرة إلى النظام أو عدّل إعدادات الحساب والسمة.</p>
+            <p class="sub">افتح تذكرة دعم فني أو عدّل إعدادات الحساب والسمة في أي وقت.</p>
             <button class="feature-btn" onclick="handleFeatureAction('open-support')">🛟 الدعم الفني</button>
             <button class="feature-btn" onclick="handleFeatureAction('open-settings')">⚙️ الإعدادات</button>
           </div>
@@ -2826,7 +2362,7 @@ function renderPortalSection(sec) {
         <tr>
           <td><span class="name-link" onclick="selectAndOpenConsole('${escapeAttr(s.id)}')">${escapeHtml(s.name)}</span></td>
           <td class="mono">${escapeHtml(s.runtime)}</td>
-          <td>${stBadge} ${s.approved ? "" : `<span class="tag-pill tag-paid">⏳ بانتظار الأدمن</span>`}</td>
+          <td>${stBadge}</td>
           <td class="mono" style="font-size:11px"><a href="${escapeAttr(url)}" target="_blank" style="color:var(--royal-blue)">${escapeHtml(url)}</a></td>
           <td>
             <div style="display:flex;gap:5px;flex-wrap:wrap">
@@ -2841,11 +2377,10 @@ function renderPortalSection(sec) {
     }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">لا توجد خوادم بعد.</td></tr>`;
 
     container.innerHTML = `
-      ${paidBannerHtml}
       <div class="sec-banner">
         <div>
           <h2>📊 لوحة التحكم الرئيسية</h2>
-          <p>مرحباً <b>${escapeHtml(u.username)}</b> · قسم التخزين الخاص بك: <b>${userPart ? userPart.usedMB : 0} MB / ${isAdmin ? "1000 GB" : "250 GB"}</b></p>
+          <p>مرحباً <b>${escapeHtml(u.username)}</b> · الخطة الحالية: <b>${u.plan.toUpperCase()}</b> · الرصيد: <b>€${Number(u.balance || 0).toFixed(2)}</b></p>
         </div>
         <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء خادم جديد</button>
       </div>
@@ -2853,8 +2388,8 @@ function renderPortalSection(sec) {
       <div class="grid-4">
         <div class="stat-card"><div><div class="sc-lbl">إجمالي الخوادم</div><div class="sc-val">${visibleServers.length} / ${limit}</div></div><div class="sc-ico">🖥️</div></div>
         <div class="stat-card"><div><div class="sc-lbl">الخوادم قيد التشغيل</div><div class="sc-val">${runningCount}</div></div><div class="sc-ico">🟢</div></div>
-        <div class="stat-card"><div><div class="sc-lbl">تخزينك المعزول</div><div class="sc-val">${userPart ? userPart.usedMB : 0} MB</div></div><div class="sc-ico">💾</div></div>
-        <div class="stat-card"><div><div class="sc-lbl">الرصيد المتاح</div><div class="sc-val">${isAdmin ? "∞" : "€" + Number(u.balance || 0).toFixed(2)}</div></div><div class="sc-ico">💳</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">السعة التخزينية</div><div class="sc-val">1000 GB</div></div><div class="sc-ico">💾</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الرصيد المتاح</div><div class="sc-val">€${Number(u.balance || 0).toFixed(2)}</div></div><div class="sc-ico">💳</div></div>
       </div>
 
       <div class="table-wrap">
@@ -2895,7 +2430,6 @@ function renderPortalSection(sec) {
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">
             <div>البيئة: <span class="mono">${escapeHtml(s.runtime)}</span> · ملف التشغيل: <span class="mono">${escapeHtml(s.mainFile)}</span></div>
             <div style="margin-top:4px">الرابط: <span class="mono" style="color:var(--royal-blue)">${escapeHtml(url)}</span></div>
-            <div style="margin-top:4px">حالة التخزين: <b>${s.storageActive !== false ? "نشط ✅" : "متوقف ⏹"}</b> · الاعتماد: <b>${s.approved ? "معتمد ✅" : "بانتظار الأدمن ⏳"}</b></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn-sm ok" onclick="serverControl('${escapeAttr(s.id)}','start')">▶ تشغيل</button>
@@ -2907,14 +2441,13 @@ function renderPortalSection(sec) {
           </div>
         </div>
       `;
-    }).join("") : `<div class="card"><p>لا توجد خوادم مسجلة حالياً.</p></div>`;
+    }).join("") : `<div class="card"><p>لا توجد خوادم مسجلة حالياً. ابدأ بإنشاء خادم جديد.</p></div>`;
 
     container.innerHTML = `
-      ${paidBannerHtml}
       <div class="sec-banner">
         <div>
           <h2>🖥️ خوادمك (${visibleServers.length} / ${limit})</h2>
-          <p>عند حذف أي سيرفر يتم إيقاف البوت والتخزين الخاص به تلقائياً بالكامل.</p>
+          <p>تحكم في تشغيل وإيقاف وتعديل وحذف خوادمك بضغطة واحدة.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-sm acc" onclick="navigatePortal('create-server')">➕ إنشاء خادم</button>
@@ -2938,18 +2471,17 @@ function renderPortalSection(sec) {
 
     const dbCards = DATABASES_CATALOG.map(d => `
       <div class="choice-card" onclick="quickCreateDatabaseServer('${escapeAttr(d.id)}')">
-        <div class="cc-top"><span>${d.icon}</span><span class="mono" style="font-size:10px;color:var(--ok)">DB · ${escapeHtml(d.main)}</span></div>
+        <div class="cc-top"><span>${d.icon}</span><span class="mono" style="font-size:10px;color:var(--ok)">DB</span></div>
         <div class="cc-name">${escapeHtml(d.name)}</div>
         <div class="cc-desc">${escapeHtml(d.desc)}</div>
       </div>
     `).join("");
 
     container.innerHTML = `
-      ${paidBannerHtml}
       <div class="sec-banner">
         <div>
           <h2>➕ إنشاء خادم جديد (بيئات التشغيل وقواعد البيانات)</h2>
-          <p>يُحفظ الخادم في قسم التخزين الخاص بك ويُرسل إلى البوت لاعتماده من الأدمن الرسمي.</p>
+          <p>اختر بيئة التشغيل المناسبة وأدخل اسم السيرفر ليتم إنشاؤه وتشغيله تلقائياً.</p>
         </div>
       </div>
 
@@ -2975,12 +2507,12 @@ function renderPortalSection(sec) {
           <label class="label">كود البداية</label>
           <textarea class="textarea mono" id="newSrvCode" rows="5">${escapeHtml((RUNTIMES_CATALOG.find(x => x.id === selRt) || RUNTIMES_CATALOG[0]).starter)}</textarea>
         </div>
-        <button class="btn-primary" onclick="submitCreateServerForm()">🚀 إنشاء وإرسال الخادم إلى البوت</button>
+        <button class="btn-primary" onclick="submitCreateServerForm()">🚀 إنشاء وتشغيل الخادم الآن</button>
       </div>
 
       <div class="card">
-        <h3>2. قواعد البيانات المدمجة والسحابية للبوتات</h3>
-        <p style="margin-bottom:12px">اختر قاعدة البيانات لإنشاء حاوية تخزين وملف اتصال جاهز مباشرة:</p>
+        <h3>2. إنشاء خادم قاعدة بيانات سريع</h3>
+        <p style="margin-bottom:12px">انقر على أي قاعدة بيانات لإنشاء خادم مهيأ لها مباشرة.</p>
         <div class="choice-grid">${dbCards}</div>
       </div>
     `;
@@ -3003,25 +2535,19 @@ function renderPortalSection(sec) {
     ).join("");
 
     const fileEntries = Object.entries(activeSrv.files || {});
-    const appMap = activeSrv.fileApprovals || {};
-    const fileRows = fileEntries.map(([fname, fcontent]) => {
-      const isFileOk = appMap[fname] !== false;
-      return `
-        <tr>
-          <td class="mono" style="font-weight:700">${escapeHtml(fname)}</td>
-          <td class="mono" style="color:var(--muted)">${String(fcontent || "").length} chars</td>
-          <td>${isFileOk ? `<span class="tag-pill tag-free">معتمد ✅</span>` : `<span class="tag-pill tag-paid">⏳ بانتظار الأدمن</span>`}</td>
-          <td>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn-sm acc" onclick="selectAndOpenEditor('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">✏️ تحرير</button>
-              <button class="btn-sm info" onclick="downloadSingleFileByName('${escapeAttr(fname)}', (platform.servers.find(x=>x.id==='${escapeAttr(activeSrv.id)}')?.files||{})['${escapeAttr(fname)}'])">📥 تحميل</button>
-              <button class="btn-sm" onclick="setServerMainFile('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">🎯 تعيين كملف تشغيل</button>
-              <button class="btn-sm danger" onclick="deleteServerFile('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">🗑️</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد ملفات في هذا الخادم</td></tr>`;
+    const fileRows = fileEntries.map(([fname, fcontent]) => `
+      <tr>
+        <td class="mono" style="font-weight:700">${escapeHtml(fname)}</td>
+        <td class="mono" style="color:var(--muted)">${String(fcontent || "").length} chars</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm acc" onclick="selectAndOpenEditor('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">✏️ تحرير</button>
+            <button class="btn-sm" onclick="setServerMainFile('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">🎯 تعيين كملف تشغيل</button>
+            <button class="btn-sm danger" onclick="deleteServerFile('${escapeAttr(activeSrv.id)}','${escapeAttr(fname)}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted)">لا توجد ملفات في هذا الخادم</td></tr>`;
 
     const logsArr = Array.isArray(activeSrv.logs) && activeSrv.logs.length ? activeSrv.logs : ["Initializing..."];
     const logsHtml = logsArr.map(line => {
@@ -3030,7 +2556,7 @@ function renderPortalSection(sec) {
         ? "console-line-err"
         : sLine.startsWith("$")
           ? "console-line-cmd"
-          : (sLine.includes("[SYSTEM]") || sLine.includes("[PIP]") || sLine.includes("[BOT]") || sLine.includes("[OK]") || sLine.includes("[EXEC]") || sLine.includes("[ONLINE]") || sLine.includes("[HOST]") || sLine.includes("[UPLOAD]"))
+          : (sLine.includes("[SYSTEM]") || sLine.includes("[PIP]") || sLine.includes("[BOT]") || sLine.includes("[OK]") || sLine.includes("[EXEC]") || sLine.includes("[ONLINE]") || sLine.includes("[HOST]"))
             ? "console-line-sys"
             : "";
       return `<div class="${cls}">${escapeHtml(sLine)}</div>`;
@@ -3071,13 +2597,13 @@ function renderPortalSection(sec) {
             <button class="btn-block primary" onclick="serverControl('${escapeAttr(activeSrv.id)}','start')">▶ تشغيل الخادم</button>
             <button class="btn-block" onclick="serverControl('${escapeAttr(activeSrv.id)}','restart')">🔄 إعادة تشغيل</button>
             <button class="btn-block danger" onclick="serverControl('${escapeAttr(activeSrv.id)}','stop')">⏹ إيقاف الخادم</button>
-            <button class="btn-block" onclick="triggerUploadFilesToServer('${escapeAttr(activeSrv.id)}')">📤 رفع ملفات (تصل للبوت)</button>
+            <button class="btn-block" onclick="triggerUploadFilesToServer('${escapeAttr(activeSrv.id)}')">📤 رفع ملفات للخادم</button>
             <button class="btn-block" onclick="downloadServerZip('${escapeAttr(activeSrv.id)}')">📦 تحميل ZIP</button>
-            <button class="btn-block danger" onclick="deleteServerById('${escapeAttr(activeSrv.id)}')">🗑️ حذف السيرفر وإيقاف التخزين</button>
+            <button class="btn-block danger" onclick="deleteServerById('${escapeAttr(activeSrv.id)}')">🗑️ حذف الخادم</button>
 
             <div class="stat"><div class="ico">⚡</div><div><small>الحالة</small><b>${escapeHtml(activeSrv.status.toUpperCase())}</b></div></div>
             <div class="stat"><div class="ico">🧠</div><div><small>الذاكرة RAM</small><b class="mono">${activeSrv.ramUsed || 0} / ${activeSrv.ramLimit || 1024} MB</b></div></div>
-            <div class="stat"><div class="ico">💾</div><div><small>التخزين عبر البوت</small><b class="mono">${activeSrv.storageActive !== false ? "ACTIVE" : "STOPPED"}</b></div></div>
+            <div class="stat"><div class="ico">💾</div><div><small>التخزين</small><b class="mono">${activeSrv.diskUsed || 120} MB / 1000 GB</b></div></div>
           </div>
         </div>
       </div>
@@ -3087,12 +2613,12 @@ function renderPortalSection(sec) {
           <h3 style="margin:0">📂 ملفات الخادم (${fileEntries.length})</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn-sm acc" onclick="createNewServerFileModal('${escapeAttr(activeSrv.id)}')">+ ملف جديد</button>
-            <button class="btn-sm info" onclick="triggerUploadFilesToServer('${escapeAttr(activeSrv.id)}')">📤 رفع ملف للبوت</button>
+            <button class="btn-sm" onclick="triggerUploadFilesToServer('${escapeAttr(activeSrv.id)}')">📤 رفع ملف</button>
           </div>
         </div>
         <div class="table-wrap" style="margin-bottom:0">
           <table class="nx-table">
-            <thead><tr><th>اسم الملف</th><th>الحجم</th><th>حالة الموافقة</th><th>الإجراءات</th></tr></thead>
+            <thead><tr><th>اسم الملف</th><th>الحجم</th><th>الإجراءات</th></tr></thead>
             <tbody>${fileRows}</tbody>
           </table>
         </div>
@@ -3110,13 +2636,13 @@ function renderPortalSection(sec) {
       <div class="svc-card">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-            <span class="svc-badge paid">${isAdmin ? "مجاني للأدمن 👑" : escapeHtml(svc.badge)}</span>
-            <span class="svc-price">${isAdmin ? "€0.00" : "€" + Number(svc.price).toFixed(2)}</span>
+            <span class="svc-badge ${svc.free ? "free" : "paid"}">${escapeHtml(svc.badge)}</span>
+            <span class="svc-price">${svc.free ? "مجاني" : "€" + Number(svc.price).toFixed(2)}</span>
           </div>
           <h3 style="margin:0 0 6px;font-size:15px;font-weight:800;color:var(--royal-blue)">${escapeHtml(svc.title)}</h3>
           <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.6">${escapeHtml(svc.desc)}</p>
         </div>
-        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="handleServiceActivation('${escapeAttr(svc.id)}')">
+        <button class="btn ${svc.free ? "btn-primary" : ""}" style="width:100%;justify-content:center" onclick="handleServiceActivation('${escapeAttr(svc.id)}')">
           ${escapeHtml(svc.btn)}
         </button>
       </div>
@@ -3125,10 +2651,10 @@ function renderPortalSection(sec) {
     container.innerHTML = `
       <div class="sec-banner">
         <div>
-          <h2>🛒 الخدمات المدفوعة (تُدار وتُعتمد عبر البوت)</h2>
-          <p>رصيدك الحالي: <b>${isAdmin ? "∞ (أدمن)" : "€" + Number(u.balance || 0).toFixed(2)}</b> · كل طلب يصل إلى البوت ويُعتمد من الأدمن الرسمي.</p>
+          <h2>🛒 الخدمات المجانية والمدفوعة</h2>
+          <p>رصيدك الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b> · لا يتم خصم الرصيد إلا عند تفعيل خدمة مدفوعة وتأكيدها.</p>
         </div>
-        <button class="btn-sm acc" onclick="navigatePortal('billing')">💳 طلب شحن الرصيد</button>
+        <button class="btn-sm acc" onclick="navigatePortal('billing')">💳 شحن الرصيد</button>
       </div>
       <div class="services-grid">${cardsHtml}</div>
     `;
@@ -3139,31 +2665,31 @@ function renderPortalSection(sec) {
     container.innerHTML = `
       <div class="sec-banner">
         <div>
-          <h2>👑 الفوترة والاشتراك المدفوع (PRO)</h2>
-          <p>الرصيد الحالي: <b>${isAdmin ? "∞ (صلاحية الأدمن)" : "€" + Number(u.balance || 0).toFixed(2)}</b> · الحالة: <b>${hasPaidAccess ? "مفعّل ✅" : "بانتظار الاشتراك 🔒"}</b></p>
+          <h2>👑 الفوترة وخطط PRO</h2>
+          <p>الرصيد الحالي: <b>€${Number(u.balance || 0).toFixed(2)}</b> · الخطة الحالية: <b>${u.plan.toUpperCase()}</b></p>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h3>🔒 حساب الزائر (غير مفعّل)</h3>
-          <p style="margin-bottom:12px">• استعراض الواجهة وإرسال طلبات التفعيل إلى البوت بانتظار موافقة الأدمن الرسمي.</p>
-          <button class="btn-sm" disabled>${hasPaidAccess ? "تم تجاوز هذه المرحلة" : "الوضع الحالي"}</button>
+          <h3>🆓 الخطة المجانية (FREE)</h3>
+          <p style="margin-bottom:12px">• حتى 5 خوادم نشطة · مساحة تخزين 1000 GB · وصول للكونسول ومحرر الأكواد.</p>
+          <button class="btn-sm" disabled>الخطة الأساسية</button>
         </div>
         <div class="card" style="border-color:var(--accent)">
-          <h3>👑 اشتراك الاستضافة المدفوع (PRO — €4.99/شهر)</h3>
-          <p style="margin-bottom:12px">• تشغيل البوتات 24/7 · مساحة تخزين مقسّمة ومعزولة · دعم جميع اللغات وقواعد البيانات (الأدمن مجاني بالكامل).</p>
-          <button class="btn-primary" onclick="upgradeToProPlan()">${hasPaidAccess ? "الاشتراك مفعّل حالياً ✅" : "طلب تفعيل الاشتراك (€4.99)"}</button>
+          <h3>👑 خطة المحترفين (PRO — €2.99/شهر)</h3>
+          <p style="margin-bottom:12px">• حتى 16 خادماً نشطاً · ذاكرة أعلى · نسخ احتياطية إضافية · أولوية التشغيل.</p>
+          <button class="btn-primary" onclick="upgradeToProPlan()">${u.plan === "pro" ? "مفعّلة حالياً ✅" : "ترقية إلى PRO (€2.99)"}</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>💳 طلب شحن الرصيد عبر البوت</h3>
-        <p style="margin-bottom:12px">اختر باقة الشحن وسيتم إرسال الطلب مباشرة إلى الأدمن الرسمي في البوت لاعتماده.</p>
+        <h3>💳 شحن الرصيد التجريبي / الفوري</h3>
+        <p style="margin-bottom:12px">أضف رصيداً لاختبار تفعيل الخدمات المدفوعة أو الترقية إلى PRO.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-sm ok" onclick="requestPaidBalanceTopup(5)">طلب شحن €5.00</button>
-          <button class="btn-sm ok" onclick="requestPaidBalanceTopup(10)">طلب شحن €10.00</button>
-          <button class="btn-sm ok" onclick="requestPaidBalanceTopup(25)">طلب شحن €25.00</button>
+          <button class="btn-sm ok" onclick="addTopupBalance(5)">+ €5.00</button>
+          <button class="btn-sm ok" onclick="addTopupBalance(10)">+ €10.00</button>
+          <button class="btn-sm ok" onclick="addTopupBalance(25)">+ €25.00</button>
         </div>
       </div>
     `;
@@ -3173,15 +2699,14 @@ function renderPortalSection(sec) {
   if (sec === "free-claims") {
     const claims = u.claimsCount || 0;
     container.innerHTML = `
-      ${paidBannerHtml}
       <div class="sec-banner">
         <div>
-          <h2>🎁 المطالبات الإضافية للمشتركين</h2>
-          <p>طالب بفتحات خوادم إضافية لحسابك (المستخدم: <b>${claims} / 2</b>).</p>
+          <h2>🎁 المطالبات المجانية</h2>
+          <p>طالب بفتحات خوادم إضافية مجانية لحسابك (المستخدم: <b>${claims} / 2</b>).</p>
         </div>
       </div>
       <div class="card">
-        <h3>➕ فتحة خادم إضافية</h3>
+        <h3>➕ فتحة خادم إضافية مجانية</h3>
         <p style="margin-bottom:12px">تزيد الحد الأقصى لخوادمك بمقدار +1 خادم إضافي.</p>
         <button class="btn-primary" onclick="claimFreeSlot()">🎁 المطالبة بفتحة خادم (+1)</button>
       </div>
@@ -3209,32 +2734,19 @@ function renderPortalSection(sec) {
   if (sec === "websites") {
     const itemsHtml = visibleServers.map(s => {
       const url = s.generatedUrl || buildGeneratedUrl(s.folder);
-      const isRun = s.status === "running";
       return `
         <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-            <h3 style="margin:0">🌐 ${escapeHtml(s.name)}</h3>
-            <span class="tag-pill ${isRun ? "tag-run" : "tag-stop"}">${isRun ? "🟢 يعمل" : "⏹ متوقف"}</span>
-          </div>
-          <p style="margin-bottom:6px">ملف التشغيل: <span class="mono">${escapeHtml(s.mainFile)}</span> · البيئة: <span class="mono">${escapeHtml(s.runtime)}</span></p>
-          <p class="mono" style="color:var(--royal-blue);margin-bottom:12px;word-break:break-all">${escapeHtml(url)}</p>
+          <h3>🌐 ${escapeHtml(s.name)}</h3>
+          <p class="mono" style="color:var(--royal-blue);margin-bottom:10px">${escapeHtml(url)}</p>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn-sm ok" onclick="serverControl('${escapeAttr(s.id)}','start')">▶ تشغيل السيرفر</button>
-            <button class="btn-sm warn" onclick="serverControl('${escapeAttr(s.id)}','stop')">⏹ إيقاف</button>
-            <a class="btn-sm info" href="${escapeAttr(url)}" target="_blank" rel="noopener">🔗 فتح الرابط ↗</a>
-            <button class="btn-sm" onclick="copyTextSafe('${escapeAttr(url)}','تم نسخ رابط الخادم ✅')">📋 نسخ المسار</button>
+            <a class="btn-sm acc" href="${escapeAttr(url)}" target="_blank">فتح الرابط ↗</a>
+            <button class="btn-sm" onclick="copyTextSafe('${escapeAttr(url)}','تم نسخ الرابط ✅')">📋 نسخ</button>
           </div>
         </div>
       `;
-    }).join("") || `<div class="card"><p>لا توجد روابط خوادم حالياً. أنشئ سيرفر بوت ليظهر مسار تشغيله هنا.</p></div>`;
+    }).join("") || `<div class="card"><p>لا توجد روابط خوادم حالياً.</p></div>`;
     container.innerHTML = `
-      <div class="sec-banner">
-        <div>
-          <h2>🌐 مواقع الويب والنطاقات</h2>
-          <p>روابط ومسارات الخوادم والخدمات النشطة لتشغيل سيرفر البوت المرفوع مباشرة.</p>
-        </div>
-        <button class="btn-sm acc" onclick="openQuickNewServerModal('python')">➕ رفع وتشغيل سيرفر بوت</button>
-      </div>
+      <div class="sec-banner"><div><h2>🌐 مواقع الويب والنطاقات</h2><p>روابط ومسارات الخوادم والخدمات النشطة.</p></div></div>
       <div class="grid-2">${itemsHtml}</div>
     `;
     return;
@@ -3247,8 +2759,8 @@ function renderPortalSection(sec) {
         <button class="btn-sm acc" onclick="navigatePortal('services')">عرض كل الخدمات</button>
       </div>
       <div class="grid-2">
-        <div class="card"><h3>🐍 قالب بوت بايثون احترافي</h3><p style="margin-bottom:10px">جاهز للتشغيل بملف main.py.</p><button class="btn-sm ok" onclick="handleServiceActivation('paid-py-bot')">طلب التفعيل</button></div>
-        <div class="card"><h3>🟨 قالب سيرفر Node.js</h3><p style="margin-bottom:10px">جاهز للتشغيل بملف index.js.</p><button class="btn-sm ok" onclick="handleServiceActivation('paid-js-srv')">طلب التفعيل</button></div>
+        <div class="card"><h3>🐍 قالب بوت بايثون احترافي</h3><p style="margin-bottom:10px">جاهز للتشغيل الفوري بملف main.py.</p><button class="btn-sm ok" onclick="handleServiceActivation('free-py-bot')">تفعيل مجاناً</button></div>
+        <div class="card"><h3>🟨 قالب سيرفر Node.js</h3><p style="margin-bottom:10px">جاهز للتشغيل الفوري بملف index.js.</p><button class="btn-sm ok" onclick="handleServiceActivation('free-js-srv')">تفعيل مجاناً</button></div>
       </div>
     `;
     return;
@@ -3272,12 +2784,12 @@ function renderPortalSection(sec) {
 
   if (sec === "profile") {
     container.innerHTML = `
-      <div class="sec-banner"><div><h2>👤 الملف الشخصي والتخزين</h2><p>بيانات الحساب وتقسيم التخزين الخاص بك.</p></div></div>
+      <div class="sec-banner"><div><h2>👤 الملف الشخصي</h2><p>بيانات الحساب والصلاحيات.</p></div></div>
       <div class="card">
         <p><b>اسم المستخدم:</b> <span class="mono">${escapeHtml(u.username)}</span></p>
         <p><b>البريد الإلكتروني:</b> <span class="mono">${escapeHtml(u.email || "-")}</span></p>
-        <p><b>الدور:</b> <b>${escapeHtml(u.role)}</b> · <b>الاشتراك:</b> <b>${hasPaidAccess ? "مفعّل ✅" : "غير مفعّل 🔒"}</b></p>
-        <p><b>التخزين المخصص لك:</b> <span class="mono">${userPart ? userPart.usedMB : 0} MB / ${isAdmin ? "1000 GB" : "250 GB"}</span></p>
+        <p><b>الدور:</b> <b>${escapeHtml(u.role)}</b> · <b>الخطة:</b> <b>${escapeHtml(u.plan)}</b></p>
+        <p><b>الرصيد:</b> <b>€${Number(u.balance || 0).toFixed(2)}</b></p>
       </div>
     `;
     return;
@@ -3340,19 +2852,14 @@ function renderPortalSection(sec) {
 
     container.innerHTML = `
       <div class="sec-banner">
-        <div>
-          <h2>🛟 الدعم الفني ومركز المساعدة</h2>
-          <p>أرسل تذكرة دعم ليتم توجيهها مباشرة إلى نظام الدعم والبوت.</p>
-        </div>
-        <a class="dev-icon-btn" href="https://t.me/Y_20_20" target="_blank" rel="noopener noreferrer" aria-label="Support">💬</a>
+        <div><h2>🛟 الدعم الفني ومركز المساعدة</h2><p>أرسل تذكرة دعم أو تواصل مباشرة عبر <a href="https://t.me/Y_20_20" target="_blank" style="color:var(--accent)">@Y_20_20</a>.</p></div>
       </div>
       <div class="card" style="margin-bottom:16px">
-        <h3>📩 مراسلة الدعم الفني</h3>
-        <input type="hidden" id="tktHiddenSupportRelay" value="support_channel_active">
-        <div class="row" style="display:block"><label class="label">عنوان الرسالة</label><input class="input" id="tktSubject" placeholder="مثال: استفسار عن تفعيل الاشتراك أو السيرفر"></div>
+        <h3>📩 إرسال تذكرة دعم فني</h3>
+        <div class="row" style="display:block"><label class="label">عنوان التذكرة</label><input class="input" id="tktSubject" placeholder="مثال: استفسار عن تشغيل البوت"></div>
         <div class="row" style="display:block"><label class="label">الأولوية</label><select class="select" id="tktPriority"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div>
-        <div class="row" style="display:block"><label class="label">تفاصيل المشكلة أو الطلب</label><textarea class="textarea" id="tktMsg" rows="4" placeholder="اكتب رسالتك هنا وسيتم إيصالها للإدارة..."></textarea></div>
-        <button class="btn-primary" onclick="submitSupportTicket()">📨 إرسال إلى الدعم</button>
+        <div class="row" style="display:block"><label class="label">تفاصيل المشكلة أو الطلب</label><textarea class="textarea" id="tktMsg" rows="4" placeholder="اكتب التفاصيل هنا..."></textarea></div>
+        <button class="btn-primary" onclick="submitSupportTicket()">📨 إرسال التذكرة</button>
       </div>
       <div class="table-wrap"><table class="nx-table"><thead><tr><th>الرمز</th><th>العنوان</th><th>الأولوية</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${tRows}</tbody></table></div>
     `;
@@ -3361,79 +2868,32 @@ function renderPortalSection(sec) {
 
   if (sec === "admin" && isAdmin) {
     const usersList = Object.values(platform.users || {});
-    const queueList = platform.botQueue || [];
-
-    // تجميع كافة الملفات المخزنة في الموقع مقسّمة حسب المستخدمين
-    const allStoredFiles = [];
-    usersList.forEach(usr => {
-      const part = ensureUserStoragePartition(usr.username);
-      Object.values((part && part.files) || {}).forEach(fObj => {
-        allStoredFiles.push(fObj);
-      });
-    });
-    const selectedFileObj = allStoredFiles.find(x => x.key === platform.adminSelectedStorageKey) || null;
-
-    const uRows = usersList.map(usr => {
-      const part = ensureUserStoragePartition(usr.username);
-      const isPaid = isUserPaidOrAdmin(usr);
-      return `
-        <tr>
-          <td class="mono" style="font-weight:700">${escapeHtml(usr.username)}</td>
-          <td>${escapeHtml(usr.role)}</td>
-          <td>${isPaid ? `<span class="tag-pill tag-free">مدفوع/مفعّل ✅</span>` : `<span class="tag-pill tag-paid">غير مفعّل 🔒</span>`}</td>
-          <td class="mono">€${Number(usr.balance || 0).toFixed(2)}</td>
-          <td class="mono">${part ? part.usedMB : 0} MB</td>
-          <td>${usr.banned ? `<span class="tag-pill tag-ban">محظور</span>` : `<span class="tag-pill tag-free">نشط</span>`}</td>
-          <td>
-            <div style="display:flex;gap:5px;flex-wrap:wrap">
-              <button class="btn-sm ok" onclick="adminAdjustBalance('${escapeAttr(usr.username)}', 10)">+€10</button>
-              <button class="btn-sm info" onclick="adminTogglePaidUser('${escapeAttr(usr.username)}')">${isPaid ? "إلغاء التفعيل" : "تفعيل المدفوع"}</button>
-              <button class="btn-sm ${usr.banned ? "ok" : "danger"}" onclick="adminToggleBanUser('${escapeAttr(usr.username)}')">${usr.banned ? "فك الحظر" : "حظر"}</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    const qRows = queueList.length ? queueList.map(req => {
-      const srv = req.serverId ? platform.servers.find(s => s.id === req.serverId) : null;
-      const itemUrl = req.url || (srv ? (srv.generatedUrl || buildGeneratedUrl(srv.folder)) : buildGeneratedUrl(req.owner));
-      const fContent = (srv && req.fileName && srv.files && srv.files[req.fileName]) ? srv.files[req.fileName] : (req.fileContent || "");
-      return `
-        <tr>
-          <td class="mono">${escapeHtml(req.id)}</td>
-          <td class="mono">${escapeHtml(req.owner)}</td>
-          <td>${escapeHtml(req.title)}</td>
-          <td>
-            ${req.status === "approved"
-              ? `<span class="tag-pill tag-free">معتمد ✅</span>`
-              : req.status === "rejected"
-                ? `<span class="tag-pill tag-ban">مرفوض ❌</span>`
-                : `<span class="tag-pill tag-paid">⏳ بانتظار موافقتك</span>`}
-          </td>
-          <td>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn-sm ok" onclick="adminApproveQueueRequest('${escapeAttr(req.id)}')">✅ موافقة</button>
-              <a class="btn-sm info" href="${escapeAttr(itemUrl)}" target="_blank" rel="noopener">🔗 الرابط</a>
-              <button class="btn-sm purple" onclick="downloadSingleFileByName('${escapeAttr(req.fileName || "request.txt")}', ${JSON.stringify(fContent)})">📥 تحميل</button>
-              <button class="btn-sm danger" onclick="adminRejectQueueRequest('${escapeAttr(req.id)}')">✕ رفض</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا توجد طلبات واردة من البوت حالياً</td></tr>`;
+    const uRows = usersList.map(usr => `
+      <tr>
+        <td class="mono" style="font-weight:700">${escapeHtml(usr.username)}</td>
+        <td>${escapeHtml(usr.role)}</td>
+        <td>${escapeHtml(usr.plan)}</td>
+        <td class="mono">€${Number(usr.balance || 0).toFixed(2)}</td>
+        <td>${usr.banned ? `<span class="tag-pill tag-ban">محظور</span>` : `<span class="tag-pill tag-free">نشط</span>`}</td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn-sm ok" onclick="adminAdjustBalance('${escapeAttr(usr.username)}', 10)">+€10</button>
+            <button class="btn-sm ${usr.banned ? "ok" : "danger"}" onclick="adminToggleBanUser('${escapeAttr(usr.username)}')">${usr.banned ? "فك الحظر" : "حظر"}</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
 
     const sRows = platform.servers.map(srv => `
       <tr>
         <td class="mono">${escapeHtml(srv.name)}</td>
         <td class="mono">${escapeHtml(srv.owner)}</td>
         <td class="mono">${escapeHtml(srv.runtime)}</td>
-        <td>${escapeHtml(srv.status)} · ${srv.storageActive !== false ? "تخزين نشط" : "تخزين متوقف"}</td>
+        <td>${escapeHtml(srv.status)}</td>
         <td>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
             <button class="btn-sm ok" onclick="serverControl('${escapeAttr(srv.id)}','start')">▶</button>
             <button class="btn-sm warn" onclick="serverControl('${escapeAttr(srv.id)}','stop')">⏹</button>
-            <button class="btn-sm info" onclick="selectAndOpenConsole('${escapeAttr(srv.id)}')">📟</button>
             <button class="btn-sm danger" onclick="serverControl('${escapeAttr(srv.id)}','${srv.status === "banned" ? "unban" : "ban"}')">${srv.status === "banned" ? "فك حظر" : "حظر"}</button>
             <button class="btn-sm danger" onclick="deleteServerById('${escapeAttr(srv.id)}')">🗑️</button>
           </div>
@@ -3441,78 +2901,22 @@ function renderPortalSection(sec) {
       </tr>
     `).join("");
 
-    const storageCardsHtml = allStoredFiles.length ? allStoredFiles.map(f => {
-      const isSelected = platform.adminSelectedStorageKey === f.key;
-      return `
-        <div class="storage-file-card ${isSelected ? "active-file" : ""}" onclick="selectAdminStorageFile('${escapeAttr(f.key)}')">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
-            <span class="mono" style="font-weight:800;color:var(--royal-blue)">📄 ${escapeHtml(f.fileName)}</span>
-            <span class="tag-pill ${f.approved ? "tag-free" : "tag-paid"}">${f.approved ? "معتمد" : "معلّق"}</span>
-          </div>
-          <div style="font-size:11.5px;color:var(--muted)">
-            <div>المستخدم: <b class="mono">${escapeHtml(f.owner)}</b></div>
-            <div>السيرفر: <b class="mono">${escapeHtml(f.serverName)}</b> · الحجم: <span class="mono">${f.sizeBytes} B</span></div>
-          </div>
-        </div>
-      `;
-    }).join("") : `<div class="card"><p>لا توجد ملفات مخزنة حالياً في الموقع.</p></div>`;
-
     container.innerHTML = `
       <div class="sec-banner">
-        <div>
-          <h2>🛡️ لوحة الأدمن وإدارة التخزين والبوت</h2>
-          <p>تحكم كامل في الطلبات الواردة من البوت، ملفات التخزين المقسّمة، والمستخدمين.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-sm info" onclick="toggleAdminStorageViewer()">
-            ${platform.adminShowStorage ? "🔼 إخفاء التخزين" : "📂 اظهار التخزين (" + allStoredFiles.length + ")"}
-          </button>
-        </div>
+        <div><h2>🛡️ لوحة الأدمن</h2><p>إدارة المستخدمين والخوادم والأرصدة والحظر.</p></div>
       </div>
-
-      ${platform.adminShowStorage ? `
-        <div class="card" style="margin-bottom:18px;border:2px solid var(--info)">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-            <h3 style="margin:0">📂 جميع الملفات المخزنة في الموقع (${allStoredFiles.length} ملف)</h3>
-            <span style="font-size:12px;color:var(--muted)">اضغط على أي ملف لإظهار أزرار الحذف والتحميل والرجوع بالأسفل</span>
-          </div>
-          <div class="grid-3">${storageCardsHtml}</div>
-
-          ${selectedFileObj ? `
-            <div class="storage-bottom-bar">
-              <div>
-                <b>الملف المحدد:</b> <span class="mono" style="color:var(--royal-blue)">${escapeHtml(selectedFileObj.fileName)}</span>
-                <span style="color:var(--muted);font-size:12px"> (المالك: ${escapeHtml(selectedFileObj.owner)} · السيرفر: ${escapeHtml(selectedFileObj.serverName)})</span>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="btn-sm danger" onclick="deleteServerFile('${escapeAttr(selectedFileObj.serverId)}','${escapeAttr(selectedFileObj.fileName)}')">🗑️ حذف</button>
-                <button class="btn-sm ok" onclick="downloadSingleFileByName('${escapeAttr(selectedFileObj.fileName)}', (platform.servers.find(x=>x.id==='${escapeAttr(selectedFileObj.serverId)}')?.files||{})['${escapeAttr(selectedFileObj.fileName)}'])">📥 تحميل</button>
-                <button class="btn-sm info" onclick="toggleAdminStorageViewer()">🔙 رجوع</button>
-              </div>
-            </div>
-          ` : `
-            <div class="storage-bottom-bar">
-              <span style="font-size:12.5px;color:var(--muted)">اختر ملفاً من القائمة أعلاه لتفعيل أزرار الحذف والتحميل</span>
-              <button class="btn-sm info" onclick="toggleAdminStorageViewer()">🔙 رجوع</button>
-            </div>
-          `}
-        </div>
-      ` : ""}
 
       <div class="grid-3">
         <div class="stat-card"><div><div class="sc-lbl">إجمالي المستخدمين</div><div class="sc-val">${usersList.length}</div></div><div class="sc-ico">👥</div></div>
         <div class="stat-card"><div><div class="sc-lbl">إجمالي الخوادم</div><div class="sc-val">${platform.servers.length}</div></div><div class="sc-ico">🖥️</div></div>
-        <div class="stat-card"><div><div class="sc-lbl">طلبات البوت</div><div class="sc-val">${queueList.length}</div></div><div class="sc-ico">🤖</div></div>
+        <div class="stat-card"><div><div class="sc-lbl">الخوادم النشطة</div><div class="sc-val">${platform.servers.filter(x => x.status === "running").length}</div></div><div class="sc-ico">🚀</div></div>
       </div>
 
-      <h3 style="margin:12px 0 8px">🤖 طلبات البوت والملفات المرفوعة (بانتظار موافقة الأدمن)</h3>
-      <div class="table-wrap"><table class="nx-table"><thead><tr><th>الرمز</th><th>المستخدم</th><th>الطلب / الملف</th><th>الحالة</th><th>إجراءات الأدمن</th></tr></thead><tbody>${qRows}</tbody></table></div>
-
-      <h3 style="margin:12px 0 8px">👥 إدارة المستخدمين وتقسيم التخزين</h3>
-      <div class="table-wrap"><table class="nx-table"><thead><tr><th>المستخدم</th><th>الدور</th><th>الاشتراك</th><th>الرصيد</th><th>التخزين</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${uRows}</tbody></table></div>
+      <h3 style="margin:12px 0 8px">👥 إدارة المستخدمين</h3>
+      <div class="table-wrap"><table class="nx-table"><thead><tr><th>المستخدم</th><th>الدور</th><th>الخطة</th><th>الرصيد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${uRows}</tbody></table></div>
 
       <h3 style="margin:12px 0 8px">🖥️ إدارة جميع الخوادم</h3>
-      <div class="table-wrap"><table class="nx-table"><thead><tr><th>الخادم</th><th>المالك</th><th>البيئة</th><th>الحالة والتخزين</th><th>إجراءات</th></tr></thead><tbody>${sRows}</tbody></table></div>
+      <div class="table-wrap"><table class="nx-table"><thead><tr><th>الخادم</th><th>المالك</th><th>البيئة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${sRows}</tbody></table></div>
     `;
   }
 }
@@ -3541,6 +2945,7 @@ function submitCreateServerForm() {
   }
   const srv = createServerRecord({ name, runtime: rt, mainFile, desc, starterCode, autoStart: true });
   if (srv) {
+    toast(`تم إنشاء وتشغيل الخادم ${srv.name} ✅`, "ok");
     navigatePortal("console");
   }
 }
@@ -3550,13 +2955,14 @@ function quickCreateDatabaseServer(dbId) {
   if (!dbObj) return;
   const srv = createServerRecord({
     name: `${dbObj.id}-db-${Math.floor(100 + Math.random() * 899)}`,
-    runtime: dbObj.runtime || "python",
+    runtime: "python",
     desc: `${dbObj.name} (${dbObj.desc})`,
     mainFile: dbObj.main,
     starterCode: dbObj.starter,
     autoStart: true
   });
   if (srv) {
+    toast(`تم إنشاء خادم قاعدة البيانات ${dbObj.name} ✅`, "ok");
     navigatePortal("console");
   }
 }
@@ -3595,8 +3001,7 @@ async function submitConsoleCommand(ev, srvId) {
 
 async function createNewServerFileModal(srvId) {
   const srv = platform.servers.find(s => s.id === srvId);
-  const u = getCurrentUserObj();
-  if (!srv || !u) return;
+  if (!srv) return;
   const fname = await askInput({
     title: "+ إنشاء ملف جديد",
     label: "اسم الملف (مثال: bot.py أو config.json)",
@@ -3604,32 +3009,16 @@ async function createNewServerFileModal(srvId) {
     okText: "إنشاء"
   });
   if (!fname) return;
-  const clean = sanitizeSafePath(fname);
-  const isAdm = u.role === "admin";
+  const clean = fname.trim();
   srv.files = srv.files || {};
-  srv.fileApprovals = srv.fileApprovals || {};
-  if (srv.files[clean] === undefined) srv.files[clean] = "";
-  srv.fileApprovals[clean] = isAdm;
-  ensureUserStoragePartition(srv.owner);
+  if (!srv.files[clean]) srv.files[clean] = "";
   savePlatform();
-
-  await dispatchToBotForApproval({
-    owner: srv.owner,
-    type: "file_upload",
-    title: `إنشاء ملف جديد: ${clean} (${srv.name})`,
-    serverId: srv.id,
-    serverName: srv.name,
-    fileName: clean,
-    fileContent: "",
-    url: srv.generatedUrl || buildGeneratedUrl(srv.folder)
-  });
-
   if (location.protocol.startsWith("http")) {
     try {
       await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files`, "POST", { path: clean, content: "" });
     } catch (_) {}
   }
-  toast(isAdm ? `تم إنشاء الملف ${clean} ✅` : `تم إرسال الملف ${clean} للبوت بانتظار موافقة الأدمن ⏳`, isAdm ? "ok" : "warn");
+  toast(`تم إنشاء الملف ${clean} ✅`, "ok");
   renderPortalSection("console");
 }
 
@@ -3655,26 +3044,21 @@ async function deleteServerFile(srvId, fname) {
   const srv = platform.servers.find(s => s.id === srvId);
   if (!srv || !srv.files) return;
   const ok = await askConfirm({
-    title: "🗑️ حذف ملف من التخزين",
-    message: `هل تريد حذف الملف <b>${escapeHtml(fname)}</b> نهائياً؟`,
+    title: "🗑️ حذف ملف",
+    message: `هل تريد حذف الملف <b>${escapeHtml(fname)}</b>؟`,
     okText: "حذف",
     danger: true
   });
   if (!ok) return;
   delete srv.files[fname];
-  if (srv.fileApprovals) delete srv.fileApprovals[fname];
-  if (platform.adminSelectedStorageKey === `${srvId}::${fname}`) {
-    platform.adminSelectedStorageKey = null;
-  }
-  ensureUserStoragePartition(srv.owner);
   savePlatform();
   if (location.protocol.startsWith("http")) {
     try {
       await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files/delete`, "POST", { path: fname });
     } catch (_) {}
   }
-  toast(`تم حذف ${fname} من التخزين ✅`, "warn");
-  renderPortalSection(platform.activeSection === "admin" ? "admin" : "console");
+  toast(`تم حذف ${fname}`, "warn");
+  renderPortalSection("console");
 }
 
 let pendingUploadServerId = null;
@@ -3690,43 +3074,23 @@ function triggerUploadFilesToServer(srvId) {
 $("#srvFileUploader").onchange = async e => {
   const files = [...(e.target.files || [])];
   const srvId = pendingUploadServerId || platform.selectedServerId;
-  const u = getCurrentUserObj();
-  if (!files.length || !srvId || !u) return;
+  if (!files.length || !srvId) return;
   const srv = platform.servers.find(s => s.id === srvId);
   if (!srv) return;
-
-  const isAdm = u.role === "admin";
   srv.files = srv.files || {};
-  srv.fileApprovals = srv.fileApprovals || {};
 
   for (const f of files) {
-    const safeName = sanitizeSafePath(f.name);
     const txt = await f.text();
-    srv.files[safeName] = txt;
-    srv.fileApprovals[safeName] = isAdm;
-    appendLiveLogLine(srvId, `[UPLOAD] Uploaded "${safeName}" (${f.size} bytes) -> ${isAdm ? "Approved ✅" : "Pending Admin Approval in Bot ⏳"}`);
-
-    await dispatchToBotForApproval({
-      owner: srv.owner,
-      type: "file_upload",
-      title: `رفع ملف: ${safeName} (${srv.name})`,
-      serverId: srv.id,
-      serverName: srv.name,
-      fileName: safeName,
-      fileSize: f.size,
-      fileContent: txt,
-      url: srv.generatedUrl || buildGeneratedUrl(srv.folder)
-    });
-
+    srv.files[f.name] = txt;
+    appendLiveLogLine(srvId, `[UPLOAD] Uploaded "${f.name}" (${f.size} bytes)`);
     if (location.protocol.startsWith("http")) {
       try {
-        await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files`, "POST", { path: safeName, content: txt, pendingApproval: !isAdm });
+        await apiRequest(`/api/servers/${encodeURIComponent(srvId)}/files`, "POST", { path: f.name, content: txt });
       } catch (_) {}
     }
   }
-  ensureUserStoragePartition(srv.owner);
   savePlatform();
-  toast(isAdm ? `تم رفع ${files.length} ملف واعتماده ✅` : `تم رفع ${files.length} ملف وإرساله للبوت بانتظار موافقة الأدمن ⏳`, isAdm ? "ok" : "warn");
+  toast(`تم رفع ${files.length} ملف بنجاح ✅`, "ok");
   renderPortalSection("console");
 };
 
@@ -3778,36 +3142,25 @@ async function submitSupportTicket() {
   const prio = ($("#tktPriority").value || "normal").trim();
   const msg = ($("#tktMsg").value || "").trim();
   if (!subj || !msg) {
-    toast("يرجى إدخال عنوان الرسالة والتفاصيل", "err");
+    toast("يرجى إدخال عنوان التذكرة ونص الرسالة", "err");
     return;
   }
   if (location.protocol.startsWith("http")) {
     try {
-      await apiRequest("/api/support/ticket", "POST", {
-        subject: subj,
-        priority: prio,
-        message: msg,
-        relay: "support_email_gateway"
-      });
+      await apiRequest("/api/support/ticket", "POST", { subject: subj, priority: prio, message: msg });
     } catch (_) {}
   }
-  await dispatchToBotForApproval({
-    owner: u.username,
-    type: "support_ticket",
-    title: `رسالة دعم (${prio}): ${subj}`,
-    fileContent: msg
-  });
   platform.tickets = platform.tickets || [];
   platform.tickets.unshift({
     id: "TKT-" + Math.floor(100000 + Math.random() * 900000),
     user: u.username,
     subject: subj,
     priority: prio,
-    status: "sent",
+    status: "open",
     date: new Date().toISOString().slice(0, 10)
   });
   savePlatform();
-  toast("تم إرسال رسالتك إلى الدعم الفني والبوت بنجاح ✅", "ok");
+  toast("تم إرسال تذكرة الدعم الفني بنجاح ✅", "ok");
   renderPortalSection("support");
 }
 
@@ -3821,19 +3174,9 @@ function adminAdjustBalance(username, amount) {
   renderPortalSection("admin");
 }
 
-function adminTogglePaidUser(username) {
-  const target = platform.users[username];
-  if (!target || target.role === "admin") return;
-  target.paidActive = !target.paidActive;
-  if (target.paidActive && target.plan === "free") target.plan = "pro";
-  savePlatform();
-  toast(target.paidActive ? `تم تفعيل الاشتراك المدفوع للمستخدم ${username} ✅` : `تم إيقاف الاشتراك عن ${username}`, "ok");
-  renderPortalSection("admin");
-}
-
 function adminToggleBanUser(username) {
   const target = platform.users[username];
-  if (!target || target.role === "admin") return;
+  if (!target) return;
   target.banned = !target.banned;
   savePlatform();
   toast(target.banned ? `تم حظر ${username}` : `تم فك الحظر عن ${username}`, "warn");
@@ -3879,6 +3222,7 @@ let dirtyTabs = new Set();
 let editor = null;
 let monacoReady = false;
 const models = new Map();
+let savedScrollTop = 0;
 
 function syncEditorWithActiveServer() {
   const srv = getActiveServer();
@@ -3978,7 +3322,6 @@ function saveCurrentEditorFile(silent = false) {
   if (srv) {
     srv.files = srv.files || {};
     srv.files[activeTab] = val;
-    ensureUserStoragePartition(srv.owner);
     savePlatform(true);
     if (location.protocol.startsWith("http") && !silent) {
       apiRequest(`/api/servers/${encodeURIComponent(srv.id)}/files`, "POST", {
@@ -4085,7 +3428,7 @@ function jumpToLine(lineNum) {
 $("#newFileBtn").onclick = async () => {
   const name = await askInput({ title: "ملف جديد", label: "اسم الملف", placeholder: "script.py", okText: "إنشاء" });
   if (!name || !name.trim()) return;
-  const clean = sanitizeSafePath(name.trim());
+  const clean = name.trim();
   if (edFiles[clean] === undefined) edFiles[clean] = "";
   openFileInEditor(clean);
   saveCurrentEditorFile(true);
@@ -4096,7 +3439,7 @@ $("#newFileBtn").onclick = async () => {
 $("#newFolderBtn").onclick = async () => {
   const folder = await askInput({ title: "مجلد جديد", label: "اسم المجلد", placeholder: "src", okText: "إنشاء" });
   if (!folder || !folder.trim()) return;
-  const p = sanitizeSafePath(`${folder.trim().replace(/\/+$/, "")}/init.py`);
+  const p = `${folder.trim().replace(/\/+$/, "")}/init.py`;
   if (edFiles[p] === undefined) edFiles[p] = "";
   openFileInEditor(p);
   saveCurrentEditorFile(true);
@@ -4118,13 +3461,12 @@ $("#fileImporter").onchange = async e => {
       const zip = await JSZip.loadAsync(f);
       const entries = Object.values(zip.files).filter(entry => !entry.dir);
       for (const entry of entries) {
-        edFiles[sanitizeSafePath(entry.name)] = await entry.async("string");
+        edFiles[entry.name] = await entry.async("string");
       }
-      if (entries[0]) openFileInEditor(sanitizeSafePath(entries[0].name));
+      if (entries[0]) openFileInEditor(entries[0].name);
     } else {
-      const cleanName = sanitizeSafePath(f.name);
-      edFiles[cleanName] = await f.text();
-      openFileInEditor(cleanName);
+      edFiles[f.name] = await f.text();
+      openFileInEditor(f.name);
     }
   }
   saveCurrentEditorFile(true);
@@ -4302,19 +3644,15 @@ function initMonacoInstance() {
     try {
       const me = await apiRequest("/api/current_user", "GET");
       if (me && me.username) {
-        const isAdm = !!me.is_admin || me.username.toLowerCase() === BOT_CONFIG.ADMIN_USERNAME.toLowerCase();
         if (!platform.users[me.username]) {
           platform.users[me.username] = {
             username: me.username,
             email: me.email || `${me.username}@ehabvps.io`,
             passwordHash: "",
-            role: isAdm ? "admin" : "user",
-            plan: me.plan || (isAdm ? "pro" : "free"),
-            paidActive: isAdm || !!me.paidActive,
+            role: me.is_admin ? "admin" : "user",
+            plan: me.plan || "free",
             banned: false,
-            balance: typeof me.balance === "number" ? me.balance : (isAdm ? 999.0 : 0.0),
-            storageQuotaMB: isAdm ? 1024000 : 256000,
-            storageUsedMB: 0,
+            balance: typeof me.balance === "number" ? me.balance : 2.0,
             extraSlots: me.extraSlots || 0,
             extraBackups: me.extraBackups || 0,
             claimsCount: me.claimsCount || 0,
@@ -4324,8 +3662,7 @@ function initMonacoInstance() {
             githubConnected: !!me.githubConnected
           };
         } else {
-          platform.users[me.username].role = isAdm ? "admin" : platform.users[me.username].role;
-          if (isAdm) platform.users[me.username].paidActive = true;
+          platform.users[me.username].role = me.is_admin ? "admin" : platform.users[me.username].role;
           if (typeof me.balance === "number") platform.users[me.username].balance = me.balance;
         }
         platform.currentUser = me.username;
@@ -4340,8 +3677,6 @@ function initMonacoInstance() {
             runtime: s.runtime || "python",
             desc: s.desc || `${s.runtime || "python"} server`,
             status: s.status || "stopped",
-            approved: s.approved !== false,
-            storageActive: s.storageActive !== false,
             bootSeconds: 5,
             mainFile: s.mainFile || s.startup_file || "main.py",
             node: s.node || "eu-frankfurt-01.ehabvps.net",
@@ -4357,7 +3692,6 @@ function initMonacoInstance() {
             domain: s.domain || `${s.folder || "srv"}.ehabvps.app`,
             generatedUrl: buildGeneratedUrl(s.folder || s.id),
             files: s.files || {},
-            fileApprovals: s.fileApprovals || {},
             logs: s.logs || [],
             backups: s.backups || []
           }));
@@ -4365,16 +3699,14 @@ function initMonacoInstance() {
             platform.selectedServerId = platform.servers[0].id;
           }
         }
-        ensureUserStoragePartition(me.username);
         savePlatform(true);
-        navigatePortal(platform.activeSection || (isAdm ? "admin" : "home"));
+        navigatePortal(platform.activeSection || (me.is_admin ? "admin" : "home"));
         return;
       }
     } catch (_) {}
   }
 
   if (platform.currentUser && platform.users[platform.currentUser]) {
-    ensureUserStoragePartition(platform.currentUser);
     navigatePortal(platform.activeSection || "home");
   } else {
     showScreen("#viewLogin");
